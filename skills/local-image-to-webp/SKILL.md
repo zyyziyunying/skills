@@ -16,6 +16,13 @@ Use for local image conversion and transparent-margin cleanup, including terse f
 - Only flatten transparency when the user explicitly requests an opaque background. If its color is unspecified, clarify it. The conversion script does not implement flattening.
 - Honor “保留尺寸/不裁剪” with `--no-trim-transparent`. Honor “仅裁完全透明/保留所有阴影” with `--alpha-threshold 0`. Choose another threshold when the user's visual reference or instruction calls for it; do not blindly increase thresholds until a subject is clipped.
 
+## Soft effects and existing layout anchors
+
+- Cropping transparent margins and removing the alpha channel are different operations. Retain alpha for transparent assets, even when no margins remain; do not describe preserved transparency as a failure to clean margins.
+- When an image has an intentional glow or soft shadow, use `--diagnose` and inspect the candidate crop on a contrasting background. If threshold cropping creates a visible hard edge, preserve the effect with `--alpha-threshold 0`, or use `--no-trim-transparent` when the canvas must stay fixed. The default threshold of 64 is not a safe boundary for every soft effect.
+- Cropping cannot repair a glow already cut off at the canvas edge. Feathering changes interior alpha and is a separate edit, only when requested. Protect the subject, text and other artwork; inspect the result over a contrasting background, then convert with `--no-trim-transparent` so automatic cropping does not undo the fade.
+- For an authorized replacement of an app asset, check whether alignment uses canvas edges or an internal artwork anchor. Preserve the existing canvas, crop origin and anchor coordinates when layout must remain unchanged; transparent bottom padding alone does not determine alignment. Do not introduce this app-integration work for standalone conversion requests.
+
 ## Conversion and cropping
 
 Use `scripts/convert_to_webp.py` with a Python runtime containing Pillow and WebP support (prefer the bundled runtime over system Python).
@@ -45,6 +52,8 @@ Use `scripts/convert_to_webp.py` with a Python runtime containing Pillow and Web
 
 ## Verification and report
 
-Reopen outputs and verify WebP format and expected dimensions. Compare the **cropped source alpha** to the decoded output alpha pixel-for-pixel. For lossless WebP processing also compare all cropped pixel channels. Report failures and leave successful outputs in place.
+Reopen outputs and verify WebP format and expected dimensions. Compare the **cropped source alpha** to the decoded output alpha pixel-for-pixel. After an authorized feathering edit, compare the encoded alpha against the edited intermediate and separately verify that protected artwork was preserved. For lossless WebP processing also compare all cropped pixel channels. Report failures and leave successful outputs in place.
 
 State output directory, successful/failed counts, quality or lossless mode, byte size, EXIF-corrected `prepared` dimensions, `output` dimensions, threshold, and removed margins in left/top/right/bottom order. Say whether dimensions changed and whether the source was preserved or explicitly replaced. Do not say “alpha removed” when only margins were cropped.
+
+When preprocessing uses a fixed crop before conversion, report that crop and its removed margins separately from the converter's margins. `trim=off` means no additional crop at conversion; it does not mean the original image was never cropped.

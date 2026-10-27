@@ -17,6 +17,13 @@ Once available, use the Node REPL JavaScript tool for the session. `js_reset` de
 
 ## Session lifecycle
 
+For external Chrome on macOS, read the sibling Playwright skill's
+[browser runtime](../playwright/references/browser-runtime.md) before bootstrap.
+Start its isolated browser through scoped approved shell execution, then set
+`BROWSER_CDP` to its printed URL. The bootstrap helper connects to it instead of
+launching system Chrome from Node REPL. This is reusable across projects and
+does not change Electron's workflow or the user's chosen browser tool.
+
 - Bootstrap once; reuse top-level bindings and one named handle per relevant surface. In Node REPL use reusable `var` bindings. For a closed or stale handle, verify ownership, close any still-live resource, then clear and recreate that handle.
 - Use explicit viewports for reproducible web QA. Read [web sessions](references/web-session.md) to create desktop/mobile contexts, or native-window mode when OS sizing/DPI is relevant. Close the old context before changing viewport mode. Choose dimensions based on the target, not the example values.
 - Treat Electron as native-window by default. Read [Electron sessions](references/electron-session.md) for launch and restart. Use `electronApp.evaluate(...)` for main-process inspection or purpose-built diagnostics.

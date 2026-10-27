@@ -44,6 +44,11 @@ browser preference. When precise viewport control or capture is unavailable,
 use a capable permitted tool and explain the substitution. If none is available,
 report the limitation rather than inventing results or automatically installing tools.
 
+For external Chrome on macOS, use the personal Playwright skill's
+[browser runtime](../playwright/references/browser-runtime.md): launch the
+isolated browser through scoped approved shell execution and connect over CDP.
+Do not launch system Chrome directly from a restricted Node REPL.
+
 Before capture, verify visible cues for the intended route, data, and state;
 check fonts, images, and other required resources have loaded. A nonblank screen,
 loading indicator, or arbitrary delay does not establish readiness. For animation,

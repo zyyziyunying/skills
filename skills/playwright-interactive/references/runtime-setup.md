@@ -28,6 +28,7 @@ Run this once in the `node_repl` JS tool:
 
 ```javascript
 var chromium;
+var BROWSER_CDP;
 var electronLauncher;
 var browser;
 var context;
@@ -68,7 +69,16 @@ var ensureWebBrowser = async function () {
     throw new Error("Browser disconnected. Verify task-owned process exit before clearing browser and web handles and relaunching.");
   }
 
-  browser ??= await chromium.launch({ headless: false });
+  if (!browser) {
+    var endpoint = BROWSER_CDP || process.env.BROWSER_CDP;
+    if (endpoint) {
+      browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 });
+    } else if (process.platform === "darwin") {
+      throw new Error("Start the personal Playwright browser launcher through approved shell execution and set BROWSER_CDP to its printed URL; do not launch system Chrome from a restricted Node REPL.");
+    } else {
+      browser = await chromium.launch({ headless: false });
+    }
+  }
   return browser;
 };
 

@@ -21,6 +21,13 @@ export PWCLI="${CODEX_HOME:-$HOME/.codex}/skills/playwright/scripts/playwright_c
 
 The wrapper uses `npx --yes --package @playwright/cli playwright-cli`; its first use may download a package and write to npm's cache. Respect task authorization and network permissions. A global installation is optional; reuse it if the repository already standardizes on one.
 
+On macOS, read [browser runtime](references/browser-runtime.md) before starting
+an external browser. Run CLI browser commands through scoped approved shell
+execution when the caller is sandboxed. For Node REPL or custom harnesses, use
+the shared isolated launcher and connect over CDP; the launcher works from any
+project directory. The CLI wrapper checks launch permissions for `open`; help,
+queries and existing-session cleanup remain available without that precheck.
+
 ## Interaction loop
 
 ```bash

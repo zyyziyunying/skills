@@ -28,6 +28,10 @@ console.log({ closeFailures });
 
 Resolve any failures and verify task-owned process exit before clearing residual handles. Stop tracked dev-server sessions and clean up a task-created temporary harness when no longer needed. A successful API close does not verify an independently launched server or its descendants. On interruption, verify the exact PID/PGID, command, workspace, and start time before graceful termination, then confirm there are no descendants remaining. Retain only explicitly requested long-running processes, with ownership and stopping conditions reported.
 
+When connected over CDP to the personal Playwright launcher, `browser.close()`
+disconnects the client. Also stop the task-owned launcher session with Ctrl+C
+and verify Chrome exits; its temporary profile is removed by the launcher.
+
 ## Common failure modes
 
 - `Cannot find module 'playwright'`: repeat the read-only dependency check. Reuse an existing installation or use an authorized temporary harness; do not install into the target workspace by default.
@@ -36,3 +40,4 @@ Resolve any failures and verify task-owned process exit before clearing residual
 - `electron.launch` hangs, times out, or exits immediately: verify the local `electron` dependency, confirm the `args` target, and make sure any renderer dev server is already running before launch.
 - `Identifier has already been declared`: reuse the existing top-level bindings, choose a new name, or wrap the code in `{ ... }`. Use `js_reset` only when the runtime is genuinely stuck.
 - Browser launch or network operations fail immediately: confirm the workspace really owns the required dependencies and that the JS runtime is attached to the intended project.
+- On macOS, system Chrome aborts at startup or the launcher reports a sandbox restriction: use the shared browser-runtime reference and a scoped approved launcher command; do not retry direct `chromium.launch()` from the restricted Node runtime.

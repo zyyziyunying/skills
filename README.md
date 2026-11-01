@@ -52,6 +52,12 @@ npx skills add zyyziyunying/skills --all
 | `flutter-best-layout` | Simple Flutter widget choices with flexible constraints and focused layout guardrails. |
 | `flutter-implement-json-serialization` | Choose and implement project-aware generated, hybrid, or manual Flutter JSON serialization. |
 | `flutter-release-packager` | Guide Flutter release packaging with preflight checks and artifact evidence. |
+| `flutter_scene-idioms` | Correct Flutter Scene APIs, initialization, transforms, model loading, and common traps. |
+| `flutter_scene-kit` | Flutter Scene gameplay components, character movement, camera rigs, and environments. |
+| `flutter_scene-looks` | Flutter Scene lighting and post-processing presets. |
+| `flutter_scene-performance` | Measure Flutter Scene frame budgets and diagnose performance. |
+| `flutter_scene-procedural` | Generate Flutter Scene terrain, noise, geometry, and instanced content. |
+| `flutter_scene-verification-loop` | Verify Flutter Scene output through settled captures, logs, and comparisons. |
 | `git-commit-helper` | Plan and create intentional atomic git commits. |
 | `goal-first-development` | Goal workflow with concise goal docs, contracts, validation, and evidence. |
 | `humanizer` | Manual-only English prose humanizer for removing AI-writing tells. |
@@ -63,6 +69,8 @@ npx skills add zyyziyunying/skills --all
 | `session-work-report` | Summarize substantial session work into an evidence-backed report or handoff with useful visuals when appropriate. |
 | `screenshot` | Capture desktop or app screenshots when OS-level capture is needed. |
 | `ui-visual-review` | Review rendered UI across viewports and states, with screenshot evidence and explicit validation limits. |
+
+The six `flutter_scene-*` skills originate from [flutter_scene 0.24.3](https://pub.dev/packages/flutter_scene/versions/0.24.3). `flutter_scene-performance` is maintained locally to align its measurement guidance with that version's source; the other five skill trees remain unchanged.
 
 ## Recommended workflow entry
 

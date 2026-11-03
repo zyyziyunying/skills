@@ -47,8 +47,8 @@ the structure to the amount and complexity of work:
 
 - For a small recap, use a short outcome paragraph followed by evidence and any
   remaining action.
-- For several workstreams, add a compact status table or grouped summary before
-  details.
+- For several workstreams, add a compact status table or grouped summary for
+  progress; use a diagram for central process logic as described below.
 - For a handoff, emphasize current state, decisions and rationale, artifact
   locations, reproducible evidence, unresolved risk, and the next executable
   step.
@@ -64,25 +64,46 @@ End with the remaining risk or next action only when one exists. A completed
 session should read as complete rather than ending with a generic offer to do
 more.
 
-## Choose A Visual Only When It Helps
+## Make Central Process Logic Visible
 
-Use the smallest visual that materially improves understanding and keep the
-important conclusion in prose too:
+Before drafting, identify whether understanding the result requires following
+conditions and branches, interactions between components, state transitions,
+dependencies, or a chain of causes and effects. When it does, include a compact
+diagram near the outcome or the affected workstream. This applies even to a
+single bug fix; do not gate diagrams on the number of changes or workstreams.
+Do not leave central process logic solely in paragraphs or table cells.
 
-- Use a Markdown table for exact status, ownership, before/after values, or
-  repeated field comparisons.
-- Use Mermaid `flowchart` for three or more connected workstreams,
-  dependencies, decisions, or downstream effects.
+Choose the diagram by the relationship the reader needs to understand:
+
+- Use Mermaid `flowchart` for conditional branches, recovery or retry paths,
+  dependencies, or downstream effects. Show the trigger, key conditions, and
+  resulting actions or outcomes. Label branch edges and preserve relevant
+  guard, stop, or unchanged paths alongside the successful path.
 - Use Mermaid `sequenceDiagram` when interactions or event order explain the
   outcome.
 - Use Mermaid `stateDiagram-v2` when a small number of meaningful state
   transitions are central to the report.
-- Use no visual for a flat list, a single change, or a short linear recap.
+- Use a Markdown table for exact status, ownership, before/after values, or
+  repeated field comparisons. A status table can accompany a diagram but does
+  not replace one when the reader needs to follow process logic.
+
+Keep the important conclusion in a short prose statement. Let the diagram carry
+the relationships; keep test results, scope limits, and artifact links outside
+it. Do not repeat every node and edge in prose. For example, a recovery fix can
+show trigger → check → release or retain → UI outcome, with verification and
+remaining work summarized separately.
+
+Use no diagram for a flat list or a trivial linear recap with no meaningful
+relationship to explain, and honor an explicit request for text only. Draw only
+relationships supported by the record; distinguish proposed or unverified
+paths. If the record cannot support a useful diagram, state the material gap
+rather than inventing steps or branches.
 
 Keep Mermaid diagrams compact, normally within roughly 4–10 nodes. Use short
-labels, avoid duplicating the surrounding prose, and do not put long paths,
-commands, logs, or dense paragraphs inside nodes. Prefer broadly supported
-Mermaid syntax and verify that node and participant names remain unambiguous.
+labels and do not put long paths, commands, logs, or dense paragraphs inside
+nodes. Simplify incidental details without dropping key conditions or
+safeguards. Use fenced `mermaid` blocks with broadly supported syntax and verify
+that node and participant names remain unambiguous.
 
 ## Evidence Integrity
 
@@ -104,6 +125,9 @@ the reader to reconstruct the conversation:
 2. What materially changed or was decided?
 3. What evidence supports the claims?
 4. What remains uncertain, blocked, or next?
+5. If process logic explains the result, does a diagram show the key conditions,
+   paths, and outcomes instead of leaving the reader to reconstruct them from
+   prose or a table?
 
 Remove repetition, unsupported certainty, decorative visuals, and details that
 do not change the reader's understanding or next decision.

@@ -39,15 +39,12 @@ At completion, stop only processes started by this task and verify their childre
 exit, unless the user asked to retain the preview. Report a retained preview's URL
 and status; do not terminate a reused or uncertain process.
 
-Use available, documented browser or app tools. Honor the user's or project's
-browser preference. When precise viewport control or capture is unavailable,
+Use available, documented browser or app tools. For macOS Web and Flutter Web
+checks, follow the shared [browser runtime](../playwright/references/browser-runtime.md)
+for browser selection and external CDP setup. When precise viewport control
+or capture is unavailable,
 use a capable permitted tool and explain the substitution. If none is available,
 report the limitation rather than inventing results or automatically installing tools.
-
-For external Chrome on macOS, use the personal Playwright skill's
-[browser runtime](../playwright/references/browser-runtime.md): launch the
-isolated browser through scoped approved shell execution and connect over CDP.
-Do not launch system Chrome directly from a restricted Node REPL.
 
 Before capture, verify visible cues for the intended route, data, and state;
 check fonts, images, and other required resources have loaded. A nonblank screen,

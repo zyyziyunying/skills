@@ -1,10 +1,16 @@
 # macOS browser runtime
 
-Use the available browser tool when it fits the task and the user's browser
-preference. For external Chrome on macOS, separate browser startup from the
-restricted Node runtime. Direct Chrome launches can abort in macOS application
-registration before a Web page loads; Chrome's `--no-sandbox` flag does not
-remove the caller's OS sandbox.
+## Choose the browser
+
+For Web and Flutter Web checks on macOS, use the Codex in-app browser first
+when it can perform the required checks. Use its documented API. Use external
+Chrome or Playwright when the task specifically calls for it or needs a
+capability the in-app browser lacks.
+
+Start external Chrome with the shared launcher below and attach over CDP.
+Direct Chrome launches from a restricted Node REPL can abort during macOS
+application registration. Chrome's `--no-sandbox` flag does not remove the
+caller's OS sandbox.
 
 ## Start once, connect and reuse
 
@@ -36,28 +42,38 @@ context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
 page = await context.newPage();
 ```
 
-Use fresh contexts, never the default context or unrelated existing tabs. Reuse
+With the library, use fresh contexts and avoid unrelated existing tabs. Reuse
 this browser for the task's later checks. If the Node runtime cannot connect to
 loopback, run the task-owned check from the approved shell with an existing
 Playwright installation. Do not fall back to `chromium.launch()` in the restricted
 Node runtime. Browser startup and local checks remain within the current task's
 authorization; this workflow grants no access to accounts or external systems.
 
-For the Playwright CLI, run the CLI commands directly through the approved shell;
-do not invent a CDP CLI flag. The wrapper checks macOS startup permissions only
-for `open`; information, existing-session operations and cleanup pass through to
-the CLI. Pass the command positionally; reserved `_` options are unsupported.
-Follow the CLI skill's session lifecycle.
+For terminal work, verify the installed CLI supports `attach --cdp` with
+`"$PWCLI" attach --help`. Use a task-specific session and set `BROWSER_CDP` to
+the endpoint printed by the launcher. In the following commands, choose a
+unique session name for this task:
+
+```bash
+"$PWCLI" --session=web-qa attach --cdp="$BROWSER_CDP"
+"$PWCLI" --session=web-qa goto http://127.0.0.1:3000
+"$PWCLI" --session=web-qa snapshot
+```
+
+Use the actual preview URL in place of the example. The CLI uses the context
+of the task's temporary Chrome profile. If the CLI lacks CDP support or the
+check requires a separate context, use the Playwright library
+with `connectOverCDP` and `browser.newContext()` as above.
 
 ## Stop
 
-For CDP checks, close task-created contexts, then call `browser.close()` to
-disconnect Playwright. Stop the launcher's process session with Ctrl+C; it closes
-its Chrome process group, waits for the whole group to exit, and escalates to
-SIGKILL if helpers remain after SIGTERM. It then removes its temporary profile.
+For library connections, close task-created contexts, then call `browser.close()`
+to disconnect Playwright. For the CLI, run `"$PWCLI" --session=web-qa detach`
+using the same session name. Then stop the launcher's process session with
+Ctrl+C. It closes its Chrome process group, escalates to SIGKILL if helpers
+remain after SIGTERM, and removes its temporary profile after the group exits.
 Cleanup has bounded waits and reports failure if the group still exists. Verify
 process exit.
-Closing the CDP connection alone does not stop the independent launcher.
 
 Do not point this workflow at a personal Chrome profile. If a launch is blocked,
 request scoped execution rather than changing Codex's global sandbox mode.

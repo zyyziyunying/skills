@@ -1,6 +1,8 @@
 # Playwright CLI Reference
 
-Use the wrapper script unless the CLI is already installed globally:
+On macOS, follow [browser runtime](browser-runtime.md) for browser selection
+and CDP startup before using the CLI examples. Use the wrapper script unless
+the CLI is already installed globally.
 
 ```bash
 export CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
@@ -16,11 +18,13 @@ Optional convenience alias:
 alias pwcli="$PWCLI"
 ```
 
+The examples omit the session option where it is the same for every command.
+In an attached session, pass the chosen `--session` to each command.
+
 ## Core
 
 ```bash
-pwcli open https://example.com
-pwcli close
+pwcli goto https://example.com
 pwcli snapshot
 pwcli click e3
 pwcli dblclick e7
@@ -101,11 +105,14 @@ pwcli tracing-stop
 
 ## Sessions
 
-Use a named session to isolate work:
+Use a named session to isolate work. The following launch examples apply where
+the CLI owns browser startup. On macOS, use the runtime reference's named
+`attach` and `detach` commands.
 
 ```bash
 pwcli --session todo open https://demo.playwright.dev/todomvc
 pwcli --session todo snapshot
+pwcli --session todo close
 ```
 
 Or set an environment variable once:

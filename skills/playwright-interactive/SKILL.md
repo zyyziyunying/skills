@@ -7,6 +7,11 @@ description: "Persistent browser and Electron interaction through the `node_repl
 
 Use a persistent Playwright session for iterative web or Electron debugging that benefits from reusing handles. Prefer the sibling `playwright` skill for one-shot terminal browser work when available.
 
+For macOS Web and Flutter Web checks, follow the shared
+[browser runtime](../playwright/references/browser-runtime.md) before choosing
+a tool. For a Playwright connection, start the shared launcher and set
+`BROWSER_CDP` to the printed endpoint before using the web bootstrap.
+
 ## Capability and dependency contract
 
 Inspect the tools actually exposed in the session for a real `node_repl` JavaScript tool. If absent, use a tool discovery/search facility only if one is available to discover it. Do not assume `tool_search` exists.
@@ -16,13 +21,6 @@ If `node_repl` remains unavailable, use the terminal Playwright workflow for sup
 Once available, use the Node REPL JavaScript tool for the session. `js_reset` destroys handles; reserve it for a stuck runtime. Run from a workspace owning compatible `playwright` (and, for Electron, `electron`) dependencies. Read [runtime setup](references/runtime-setup.md) before bootstrap: it covers read-only import checks, reuse, authorized temporary harnesses, and dependency mutation boundaries. Do not install into the target repository by default.
 
 ## Session lifecycle
-
-For external Chrome on macOS, read the sibling Playwright skill's
-[browser runtime](../playwright/references/browser-runtime.md) before bootstrap.
-Start its isolated browser through scoped approved shell execution, then set
-`BROWSER_CDP` to its printed URL. The bootstrap helper connects to it instead of
-launching system Chrome from Node REPL. This is reusable across projects and
-does not change Electron's workflow or the user's chosen browser tool.
 
 - Bootstrap once; reuse top-level bindings and one named handle per relevant surface. In Node REPL use reusable `var` bindings. For a closed or stale handle, verify ownership, close any still-live resource, then clear and recreate that handle.
 - Use explicit viewports for reproducible web QA. Read [web sessions](references/web-session.md) to create desktop/mobile contexts, or native-window mode when OS sizing/DPI is relevant. Close the old context before changing viewport mode. Choose dimensions based on the target, not the example values.

@@ -6,7 +6,9 @@ description: "Use when the task requires automating a real browser from the term
 
 # Playwright CLI
 
-Drive a real browser with `playwright-cli`, preferably through the bundled wrapper. Use CLI automation for this workflow; create `@playwright/test` files only when the user requests them.
+For macOS Web and Flutter Web tasks, start with [browser runtime](references/browser-runtime.md) to choose between the Codex in-app browser and an external CDP session.
+
+When the task calls for terminal browser automation, use `playwright-cli`, preferably through the bundled wrapper. Create `@playwright/test` files only when the user requests them.
 
 ## Runtime and path
 
@@ -21,21 +23,18 @@ export PWCLI="${CODEX_HOME:-$HOME/.codex}/skills/playwright/scripts/playwright_c
 
 The wrapper uses `npx --yes --package @playwright/cli playwright-cli`; its first use may download a package and write to npm's cache. Respect task authorization and network permissions. A global installation is optional; reuse it if the repository already standardizes on one.
 
-On macOS, read [browser runtime](references/browser-runtime.md) before starting
-an external browser. Run CLI browser commands through scoped approved shell
-execution when the caller is sandboxed. For Node REPL or custom harnesses, use
-the shared isolated launcher and connect over CDP; the launcher works from any
-project directory. The CLI wrapper checks launch permissions for `open`; help,
-queries and existing-session cleanup remain available without that precheck.
-
 ## Interaction loop
 
+Use the same named session for each command. On platforms where the CLI owns
+browser startup, use `open` to create the session before navigating.
+
 ```bash
-"$PWCLI" open https://example.com --headed
-"$PWCLI" snapshot
+# Use the name chosen when attaching or opening the session.
+"$PWCLI" --session=web-qa goto https://example.com
+"$PWCLI" --session=web-qa snapshot
 # Replace e3 with an element ref observed in that snapshot.
-"$PWCLI" click e3
-"$PWCLI" snapshot
+"$PWCLI" --session=web-qa click e3
+"$PWCLI" --session=web-qa snapshot
 ```
 
 Always obtain a snapshot before using element refs. Snapshot again after navigation, tab switches, menus/modals, significant DOM changes, or a stale-ref failure. Never invent live refs. For commands described but not executed, placeholders such as `eX` should be explicitly identified.
@@ -46,4 +45,4 @@ Prefer explicit commands over `eval`/`run-code`; do not bypass snapshot ref requ
 
 - Read [CLI reference](references/cli.md) for exact command syntax, options, tabs, and artifact commands beyond the basic loop.
 - Read [workflow reference](references/workflows.md) for forms, extraction, traces, configuration, named sessions, or troubleshooting. Choose only the relevant workflow and re-snapshot points.
-- Track sessions and processes started by this task. Close the task-owned browser session when finished using the CLI's documented close command. Apply command timeouts and a wall-clock watchdog where a command may hang; confirm process exit after interruption or cleanup. Do not close unrelated user sessions.
+- For macOS CDP sessions, follow the runtime reference's cleanup steps. Use the CLI's `close` for sessions it launched. Apply command timeouts and a wall-clock watchdog where a command may hang; confirm process exit after interruption or cleanup. Do not close unrelated user sessions.

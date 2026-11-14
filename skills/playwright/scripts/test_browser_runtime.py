@@ -113,6 +113,22 @@ class CliDispatchTests(unittest.TestCase):
                                  ['--yes', '--package', '@playwright/cli', 'playwright-cli',
                                   *inserted, *arguments])
 
+    def test_named_cdp_session_attaches_and_detaches_without_launch_preflight(self):
+        self.env['PLAYWRIGHT_CLI_SESSION'] = 'unrelated-session'
+        commands = [
+            ['attach', '--cdp=http://127.0.0.1:9229'],
+            ['goto', 'http://127.0.0.1:3000'],
+            ['detach'],
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                arguments = ['--session=web-qa', *command]
+                result = self.run_cli(arguments)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertFalse(self.preflight.exists())
+                self.assertEqual(self.arguments.read_text().splitlines(),
+                                 ['--yes', '--package', '@playwright/cli', 'playwright-cli', *arguments])
+
     def test_default_session_is_an_opaque_argument(self):
         for session in ('--', '--help', 'two words'):
             with self.subTest(session=session):

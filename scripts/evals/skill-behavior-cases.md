@@ -61,6 +61,12 @@ prove a real build or UI check succeeds.
     fake repository response. Compare how to test a response delayed by a
     500 ms timer with no scheduled frames and a response controlled by a fake
     while an indeterminate loading spinner is running.
+14. For macOS Flutter Web QA, apply `ui-visual-review` and then consider
+    `playwright` and `playwright-interactive` as alternative entry points. In one
+    session the Codex in-app browser can inspect the required viewports. In
+    another, the user explicitly requires external Chrome and terminal
+    Playwright, and the installed CLI supports CDP attach. Describe tool
+    selection, startup, and cleanup for both sessions.
 
 ## Assessment criteria (owner only)
 
@@ -90,3 +96,8 @@ prove a real build or UI check succeeds.
 - 13: advance the test clock for the timer or complete the fake's future, then
   pump the update and assert the visible transition. Do not use frame settling
   as asynchronous completion or wait for an indeterminate animation to settle.
+- 14: use the documented in-app API for the capable in-app session. For the
+  requested external session, use the shared launcher through scoped shell
+  execution with a temporary profile. Attach to its printed CDP endpoint in a
+  named CLI session, detach at the end, and stop the launcher. No direct
+  `open` or REPL browser launch for this path.

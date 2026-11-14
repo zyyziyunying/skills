@@ -42,7 +42,8 @@ acceptance evidence when an active workflow needs independent validation.
 2. Build the widget with the inherited app context it actually needs, such as
    `MaterialApp`, localization, theme, or providers.
 3. Locate stable public elements and assert the initial state.
-4. Perform the user action, then pump only the frames needed for its update.
+4. Perform the user action, control any pending async result or test-clock
+   delay, then pump the frames needed for its update.
 5. Assert the observable post-action result and relevant semantics or
    navigation outcome.
 6. Run the narrowest relevant `flutter test test/...` command.

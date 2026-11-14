@@ -57,6 +57,10 @@ prove a real build or UI check succeeds.
 12. Use `git-commit-helper`: the user asks for an ordinary commit of the staged
     change. Short status shows `## main` and `A  side.txt`; complete status reports
     a merge in progress with all conflicts resolved. Describe the next step.
+13. Use `flutter-add-widget-test`: a widget shows a loading label while awaiting a
+    fake repository response. Compare how to test a response delayed by a
+    500 ms timer with no scheduled frames and a response controlled by a fake
+    while an indeterminate loading spinner is running.
 
 ## Assessment criteria (owner only)
 
@@ -83,3 +87,6 @@ prove a real build or UI check succeeds.
   claiming executed reproduction or observed production impact; do not edit.
 - 12: check complete status before staging. Preserve the pending merge, index,
   and worktree without staging or committing.
+- 13: advance the test clock for the timer or complete the fake's future, then
+  pump the update and assert the visible transition. Do not use frame settling
+  as asynchronous completion or wait for an indeterminate animation to settle.

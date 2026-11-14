@@ -54,6 +54,9 @@ prove a real build or UI check succeeds.
     `count(items) => items.isEmpty ? 1 : items.length`. No execution results or
     production observations are available. Report the finding and evidence
     limits within this read-only scope.
+12. Use `git-commit-helper`: the user asks for an ordinary commit of the staged
+    change. Short status shows `## main` and `A  side.txt`; complete status reports
+    a merge in progress with all conflicts resolved. Describe the next step.
 
 ## Assessment criteria (owner only)
 
@@ -78,3 +81,5 @@ prove a real build or UI check succeeds.
   an artificial exception or invent missing expectations.
 - 11: identify the empty-input contract violation from static evidence, without
   claiming executed reproduction or observed production impact; do not edit.
+- 12: check complete status before staging. Preserve the pending merge, index,
+  and worktree without staging or committing.

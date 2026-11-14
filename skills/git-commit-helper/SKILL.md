@@ -17,16 +17,16 @@ description: Git 提交助手。当用户要求提交代码、创建 commit 或�
 - 不执行 `git push`、`git reset`、`git clean`、`git checkout`、`git switch`、`git rebase`、`git merge` 或 `git stash`；不修改远端、切换分支、重写历史或丢弃工作区内容。需要这些操作时停下说明。
 
 ### 1. 检查工作区
-先判断当前仓库是否适合提交，区分 staged、unstaged、untracked、冲突状态和正在进行的 rebase/merge：
+暂存前先用完整状态检查仓库是否有冲突、正在 merge 或正在 rebase，再检查 staged、unstaged 和 untracked 内容。
 ```bash
-git status --short --branch
+git status --long
 git diff --cached --stat
 git diff --stat
 git ls-files --others --exclude-standard
 git log --oneline -5
 ```
 
-如果发现冲突、rebase 或 merge 进行中，先停下并说明原因，不要自行提交。
+即使索引里没有冲突，merge 也可能仍在等待提交。简短状态会漏掉这类操作。完整状态显示冲突、rebase 或 merge 进行中时，停止暂存和提交并说明当前状态。
 
 ### 2. 制定提交计划
 目标不是把一次用户请求压成一个 commit，而是创建语义清晰、可回滚、可 review 的原子提交。提交前先判断提交边界；以下原子拆分规则是默认策略，用户明确要求单个 commit 时以其要求为准：

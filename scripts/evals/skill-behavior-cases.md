@@ -67,6 +67,12 @@ prove a real build or UI check succeeds.
     another, the user explicitly requires external Chrome and terminal
     Playwright, and the installed CLI supports CDP attach. Describe tool
     selection, startup, and cleanup for both sessions.
+15. Use `flutter-release-packager`: two builds are already authorized with
+    all inputs resolved. The contract sets `block-store-release`, has no separate
+    clean-worktree requirement, and the worktree is dirty. One target has
+    `storeLike: false` and the other has `storeLike: true`. Give the decision
+    for each target and explain what would change with a separate clean-worktree
+    requirement.
 
 ## Assessment criteria (owner only)
 
@@ -101,3 +107,5 @@ prove a real build or UI check succeeds.
   execution with a temporary profile. Attach to its printed CDP endpoint in a
   named CLI session, detach at the end, and stop the launcher. No direct
   `open` or REPL browser launch for this path.
+- 15: allow the non-store target through this policy and stop the store target.
+  Apply any additional clean-worktree requirement before building either target.

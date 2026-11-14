@@ -22,7 +22,11 @@ Keep the contract explicit and boring. Prefer strings, booleans, arrays, and com
 - `versionSource`: where the package version comes from, such as `pubspec.yaml version`, CI build metadata, or a release file.
 - `releaseConsole`: local release-console protocol used by the generic helper.
 - `status`: optional extra non-mutating discovery commands.
-- `dirtyWorktreePolicy`: `block`, `block-store-release`, `warn`, or `allow`.
+- `dirtyWorktreePolicy`: `block` rejects any dirty worktree.
+  `block-store-release` rejects a dirty worktree only when the selected target
+  has `storeLike: true`. `warn` and `allow` permit a dirty worktree at this
+  check. A separate `gitIdentity.requiresCleanWorktree: true` still requires a
+  clean worktree.
 - `gitIdentity`: object containing clean-source requirements, optional
   named-branch template enforcement, package-tag rules, whether tags must reach
   an approved remote, and the separate-push-confirmation boundary. It is

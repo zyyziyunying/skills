@@ -33,7 +33,7 @@ an unspecified upload or remote push.
 - Treat store upload, production deployment, account mutation, or third-party service submission as external-state mutation. Require explicit authorization for that action; reuse it when already provided.
 - Do not invent signing credentials, profiles, bundle identifiers, package names, or environment values.
 - Do not paste secret values, private key paths, tokens, passwords, or full signing credential paths into the final answer.
-- The helper enforces the project contract's dirty-worktree policy, including `block` and the store side of `block-store-release`. If it blocks the requested build, report the concrete prerequisite. Do not bypass the helper, clean user work, or alter the contract merely to proceed; an explicit request to revise project policy is a separate scoped change.
+- The helper enforces the project contract's dirty-worktree and Git identity requirements. If it blocks the requested build, report the concrete prerequisite. Do not bypass the helper, clean user work, or alter the contract merely to proceed; an explicit request to revise project policy is a separate scoped change.
 - Prefer the project-owned `PACKAGING.md` plus release agent contract over manual UI interaction.
 - If `PACKAGING.md` is missing or does not identify a reliable release path, stop before building and report the missing project contract instead of improvising a store package.
 
@@ -53,7 +53,7 @@ an unspecified upload or remote push.
    - Target: Android APK, Android AAB, iOS IPA, internal QA, Play testing, Play production, ad hoc iOS, TestFlight, or App Store.
    - Purpose/audience: local QA, internal testing, closed testing, production update, store upload, or artifact-only handoff.
    - Version: confirm the documented source, usually `pubspec.yaml` `version:`, CI build number, or a project release file.
-   - Worktree: if dirty, list `git status --short` entries. Stop when the project policy blocks it; only `warn` or `allow` may continue.
+   - Worktree: if dirty, list `git status --short` entries. Apply the project policy to the selected target and check any separate clean-worktree requirement. For release agent contracts, use the [dirty-worktree policy definitions](references/release-agent-contract.md#field-model).
    - Runtime environment: release env file, API base URL posture, feature flags, analytics, crash reporting, diagnostics, or flavor values that the project explicitly documents.
    - Signing/export: keystore, provisioning profile, export method, signing mode, keychain requirements, or CI signing setup as documented by the project.
    - Upload behavior: whether to upload after build, whether to wait for remote processing, and whether this mutates external state.

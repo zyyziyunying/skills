@@ -468,6 +468,23 @@ class ReleaseLifecycleTest(unittest.TestCase):
         ):
             CLIENT.enforce_dirty_policy(contract, target, Path.cwd())
 
+    def test_block_store_release_allows_dirty_non_store_target(self) -> None:
+        contract = template_contract()
+        contract["dirtyWorktreePolicy"] = "block-store-release"
+        with mock.patch.object(
+            CLIENT, "git_status_short", return_value=[" M pubspec.yaml"]
+        ):
+            CLIENT.enforce_dirty_policy(contract, {"storeLike": False}, Path.cwd())
+
+    def test_block_store_release_rejects_dirty_store_target(self) -> None:
+        contract = template_contract()
+        contract["dirtyWorktreePolicy"] = "block-store-release"
+        with (
+            mock.patch.object(CLIENT, "git_status_short", return_value=[" M pubspec.yaml"]),
+            self.assertRaisesRegex(SystemExit, r"refusing release under block-store-release"),
+        ):
+            CLIENT.enforce_dirty_policy(contract, {"storeLike": True}, Path.cwd())
+
     def test_git_identity_rejects_detached_head(self) -> None:
         contract = template_contract()
         target = contract["targets"][0]

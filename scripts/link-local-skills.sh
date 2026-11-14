@@ -122,10 +122,8 @@ for link_path in "$codex_root"/*; do
     fi
   elif [ "$link_parent" = "$local_root" ]; then
     skill_name="$(basename "$link_target")"
-    if [ ! -e "$link_target" ] || {
-      ! is_desired_skill "$skill_name" &&
-        is_stale_repo_managed_local_link "$link_target"
-    }; then
+    if ! is_desired_skill "$skill_name" &&
+        is_stale_repo_managed_local_link "$link_target"; then
       stale_codex_links+=("$link_path")
     fi
   fi

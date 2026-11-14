@@ -37,6 +37,7 @@ aliased_local_root="$test_root/aliased-local-root"
 aliased_codex_root="$test_root/aliased-codex-root"
 mkdir -p "$aliased_local_real" "$aliased_codex_root"
 ln -s "$aliased_local_real" "$aliased_local_root"
+ln -s "$skill_source_dir/removed-skill" "$aliased_local_real/removed-skill"
 ln -s "$aliased_local_root/removed-skill" "$aliased_codex_root/stale-skill"
 
 LOCAL_SKILL_ROOT="$aliased_local_root" \
@@ -116,6 +117,9 @@ unmanaged_source="$test_root/unmanaged-source"
 mkdir "$unmanaged_source"
 ln -s "$unmanaged_source" "$stale_local/unmanaged-skill"
 ln -s "$stale_local/unmanaged-skill" "$stale_codex/unmanaged-skill"
+ln -s "$stale_local/missing-skill" "$stale_codex/missing-skill"
+ln -s "$test_root/missing-external-source" "$stale_local/external-skill"
+ln -s "$stale_local/external-skill" "$stale_codex/external-skill"
 ln -s "$fixture_source/$first_skill" \
   "$stale_local/manual-git-alias"
 ln -s "$stale_local/manual-git-alias" \
@@ -134,6 +138,11 @@ SKILL_LINK_SOURCE_DIR="$fixture_source" \
   fail 'stale cleanup removed an unmanaged local skill link'
 [ -L "$stale_codex/unmanaged-skill" ] || \
   fail 'stale cleanup removed an unmanaged Codex skill link'
+[ "$(readlink "$stale_codex/missing-skill")" = "$stale_local/missing-skill" ] || \
+  fail 'stale cleanup removed a Codex skill link whose ownership was unknown'
+[ "$(readlink "$stale_codex/external-skill")" = "$stale_local/external-skill" ] && \
+  [ "$(readlink "$stale_local/external-skill")" = "$test_root/missing-external-source" ] || \
+  fail 'stale cleanup removed a dangling unmanaged skill link'
 [ -L "$stale_local/manual-git-alias" ] || \
   fail 'stale cleanup removed a valid local alias to a managed skill'
 [ -L "$stale_codex/manual-git-alias" ] || \
@@ -170,6 +179,6 @@ printf 'PASS: canonicalized configured root aliases during stale-link cleanup\n'
 printf 'PASS: canonicalized relative roots before creating second-hop links\n'
 printf 'PASS: rejected a late conflict before any link mutation\n'
 printf 'PASS: removed links to a source directory without SKILL.md\n'
-printf 'PASS: preserved valid unmanaged skill links\n'
+printf 'PASS: preserved valid and dangling unmanaged skill links\n'
 printf 'PASS: preserved aliases to current managed skills\n'
 printf 'PASS: linked %s skills across distinct roots\n' "$expected_count"

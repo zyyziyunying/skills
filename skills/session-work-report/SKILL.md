@@ -42,68 +42,40 @@ pre-existing workspace changes when that distinction matters.
 
 ## Shape The Report
 
-Lead with the outcome and current status, not a chronological transcript. Scale
-the structure to the amount and complexity of work:
+Lead with the outcome. Start with the status table when it already gives the
+outcome.
 
-- For a small recap, use a short outcome paragraph followed by evidence and any
-  remaining action.
-- For several workstreams, add a compact status table or grouped summary for
-  progress; use a diagram for central process logic as described below.
+- For a small recap, give the outcome, evidence, and any remaining action.
+- For comparable workstreams, use one table row per workstream with its status,
+  evidence, and any blocker or next action. Tables also suit exact comparisons,
+  such as ownership or before-and-after values.
 - For a handoff, emphasize current state, decisions and rationale, artifact
   locations, reproducible evidence, unresolved risk, and the next executable
   step.
-- For an executive audience, foreground outcome, impact, risk, and decisions;
-  keep implementation detail subordinate.
+- For an executive audience, focus on outcome, impact, risk, and decisions.
 
-Prefer semantic grouping such as outcome, changes, evidence, and open items.
-Include chronology only when sequence explains the result or a failure. Link
-real local artifacts with absolute clickable paths when the interface supports
-them. Omit empty sections and low-value activity logs.
+Include chronology only when it explains the outcome or a failure. Link local
+artifacts with absolute clickable paths when supported. Omit empty sections,
+activity logs with no reader value, and generic offers.
 
-End with the remaining risk or next action only when one exists. A completed
-session should read as complete rather than ending with a generic offer to do
-more.
+## Show Relationships
 
-## Make Central Process Logic Visible
+State simple rules in short sentences. Use a decision table when readers need to
+look up outcomes by multiple conditions.
 
-Before drafting, identify whether understanding the result requires following
-conditions and branches, interactions between components, state transitions,
-dependencies, or a chain of causes and effects. When it does, include a compact
-diagram near the outcome or the affected workstream. This applies even to a
-single bug fix; do not gate diagrams on the number of changes or workstreams.
-Do not leave central process logic solely in paragraphs or table cells.
+Put a compact diagram near the result when readers need to follow process logic,
+even for one fix. Use prose or a list for a flat or trivial recap. Honor requests
+for text only.
 
-Choose the diagram by the relationship the reader needs to understand:
+| Relationship | Mermaid diagram |
+| --- | --- |
+| Branches, retries, dependencies, or downstream effects | `flowchart` with the trigger, labeled conditions, and relevant success, fallback, and stop outcomes |
+| Component interactions or event order | `sequenceDiagram` with unambiguous participant names |
+| State changes | `stateDiagram-v2` with the meaningful transitions |
 
-- Use Mermaid `flowchart` for conditional branches, recovery or retry paths,
-  dependencies, or downstream effects. Show the trigger, key conditions, and
-  resulting actions or outcomes. Label branch edges and preserve relevant
-  guard, stop, or unchanged paths alongside the successful path.
-- Use Mermaid `sequenceDiagram` when interactions or event order explain the
-  outcome.
-- Use Mermaid `stateDiagram-v2` when a small number of meaningful state
-  transitions are central to the report.
-- Use a Markdown table for exact status, ownership, before/after values, or
-  repeated field comparisons. A status table can accompany a diagram but does
-  not replace one when the reader needs to follow process logic.
-
-Keep the important conclusion in a short prose statement. Let the diagram carry
-the relationships; keep test results, scope limits, and artifact links outside
-it. Do not repeat every node and edge in prose. For example, a recovery fix can
-show trigger → check → release or retain → UI outcome, with verification and
-remaining work summarized separately.
-
-Use no diagram for a flat list or a trivial linear recap with no meaningful
-relationship to explain, and honor an explicit request for text only. Draw only
-relationships supported by the record; distinguish proposed or unverified
-paths. If the record cannot support a useful diagram, state the material gap
-rather than inventing steps or branches.
-
-Keep Mermaid diagrams compact, normally within roughly 4–10 nodes. Use short
-labels and do not put long paths, commands, logs, or dense paragraphs inside
-nodes. Simplify incidental details without dropping key conditions or
-safeguards. Use fenced `mermaid` blocks with broadly supported syntax and verify
-that node and participant names remain unambiguous.
+Use fenced `mermaid` blocks with short labels and roughly 4–10 nodes. Keep
+evidence, scope limits, and artifact links outside the diagram. Use the record
+for relationships, label proposed or unverified paths, and state material gaps.
 
 ## Evidence Integrity
 
@@ -118,16 +90,8 @@ that node and participant names remain unambiguous.
 
 ## Final Check
 
-Before sending, confirm that the report answers these questions without forcing
-the reader to reconstruct the conversation:
-
-1. What is the current outcome?
-2. What materially changed or was decided?
-3. What evidence supports the claims?
-4. What remains uncertain, blocked, or next?
-5. If process logic explains the result, does a diagram show the key conditions,
-   paths, and outcomes instead of leaving the reader to reconstruct them from
-   prose or a table?
-
-Remove repetition, unsupported certainty, decorative visuals, and details that
-do not change the reader's understanding or next decision.
+- Confirm the outcome, material changes, supporting evidence, and open work.
+- Check that readers can follow key paths in the diagram and look up outcomes
+  in the decision table where applicable.
+- Remove prose that repeats any diagram or table, including the opening recap.
+- Remove unsupported certainty and decorative detail.

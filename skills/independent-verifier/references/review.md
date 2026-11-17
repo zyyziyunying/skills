@@ -34,14 +34,14 @@ where applicable; a runtime bug is not required for an actionable finding.
     implementation or volatile UI detail, and repeated validation history. Cite
     the overlap and identify the unique owner; retain required interaction,
     accessibility, compatibility, and evidence contracts.
-  - Concision: flag repeated explanations or prose that a clear flow diagram or
-    decision table can replace. Retain rationale and exceptions without retelling
-    the diagram. Simple rules may need only one sentence.
-  Assess only affected sections and dependencies needed to verify them. Length
-  alone is not a defect; do not demand arbitrary caps, mechanical splitting, or
-  diagrams everywhere. Useful linked summaries and intentional standalone
-  references are not automatically redundant. Classify unnecessary content as
-  documentation redundancy and explain its concrete maintenance cost.
+  - For **concision**, cite prose that repeats a diagram or table or makes readers
+    reconstruct conditions and outcomes. Suggest a short sentence for a simple
+    rule, a flow diagram for key branches, or a table for multi-condition
+    decisions. Check that any replacement preserves conditions, outcomes, failure
+    paths, rationale, and exceptions that affect the reader.
+  Limit review to affected sections and needed dependencies. Treat length as a
+  review signal and judge linked summaries and standalone references by their
+  reader value. Classify unnecessary content as documentation redundancy.
 
 Ground maintainability findings in a concrete cost such as extra change sites,
 harder behavior tracing, conflicting instructions, or likely fact drift. Separate
@@ -74,8 +74,9 @@ documentation redundancy), severity with concrete impact, evidence path and
 line, and the smallest necessary correction. For correctness findings, include
 the governing expectation and reachable trigger; distinguish static evidence
 from executed reproduction and keep unverified user impact provisional. Cite
-all relevant locations for duplication findings. If there are no findings,
-state the checked and uncovered scope.
+all relevant locations for duplication findings. For diagram or table fixes,
+name the conditions and outcomes the replacement must preserve. If there are
+no findings, state the checked and uncovered scope.
 ```
 
 Allow the reviewer to read nearby project instructions, specifications, API

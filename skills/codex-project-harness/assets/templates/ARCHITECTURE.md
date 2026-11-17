@@ -22,7 +22,8 @@ coupling. Link mechanical enforcement where available.]
 
 ## Data and Control Flow
 
-[Describe the few flows needed to navigate the system.]
+[Diagram the key branch conditions and outcomes, including failure and fallback
+paths where applicable. State simple flows in a short sentence.]
 
 ## Invariants
 

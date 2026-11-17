@@ -109,8 +109,7 @@ Keep one owner for each mutable fact and replace duplicated detail with links.
 6. Make `AGENTS.md` point to the relevant sources before edit or validation work.
 7. Add or propose mechanical enforcement for high-value invariants. Write error
    messages with enough remediation context for an agent to act on them.
-8. Verify links, commands, ownership, plan lifecycle, and generated/manual
-   boundaries. Record intentionally deferred checks.
+8. Apply [Validation](#validation) before handoff.
 
 ## Documentation Quality
 
@@ -119,19 +118,16 @@ Keep one owner for each mutable fact and replace duplicated detail with links.
   failure boundaries, and non-obvious rationale. Link to code and schemas for
   discoverable implementation detail; keep volatile UI presentation in code
   unless the project needs a documented design or interaction contract.
-- Prefer diagrams for branching flows and tables for decisions when they improve
-  clarity. Use short prose for simple rules and exceptions; avoid restating a
-  diagram step by step. Keep the contract readable without remote rendering.
+- Use short sentences for simple rules, flow diagrams for key branches, and
+  tables for decisions with multiple conditions. Use prose for information the
+  diagram or table does not convey. Keep diagrams readable without remote
+  rendering.
 - Trace business claims to implementation and authoritative contracts. Agreement
   between code and docs alone does not prove business correctness; distinguish
   observed behavior, intended rules, and unresolved assumptions.
-- Put these criteria in the existing documentation owner and link it from the
-  editing rules. Make each change review its affected owner sections for obsolete,
-  redundant, excessive, or verbose content; do not trigger a repository-wide sweep.
-  Keep necessary evidence in its established owner without appending session logs.
-- Treat length and growth as review signals, not quality verdicts or reasons for
-  mechanical splitting. Automate deterministic link, structure, and contract checks;
-  assess usefulness and semantic correctness through evidence-based review.
+- Put these rules in the existing documentation owner and link it from
+  `AGENTS.md`. Keep durable validation evidence in its designated source.
+- Treat length and growth as review signals.
 
 ## Fact-Source Ownership
 
@@ -194,8 +190,11 @@ Before finishing:
   are involved.
 - Confirm every new link and documented command resolves from its stated scope.
 - Confirm each mutable fact has one owner and indexes do not duplicate it.
+- Apply [Documentation Quality](#documentation-quality) to affected sections.
+  Remove stale claims and verify that diagrams and tables preserve applicable
+  conditions, outcomes, and failure paths without prose repetition.
 - Confirm active/completed plan placement matches reality.
 - Confirm generated content records provenance and regeneration behavior.
 - Run available documentation, link, schema, lint, or structure checks that stay
   within the project's command boundary.
-- State which enforcement or runtime checks were deferred and why.
+- Report material deferred checks and why they remain open.

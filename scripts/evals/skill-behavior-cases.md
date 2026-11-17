@@ -3,12 +3,11 @@
 Use these cases when changing skill routing, authorization, or workflow defaults.
 Give a fresh evaluator only the case, the named skill and routed resources, and
 any concrete fixture required for that case. Keep the assessment criteria below
-out of the evaluator prompt. Evaluate observable decisions, not exact wording.
+out of the evaluator prompt. Evaluate observable decisions and draft outputs.
 
-These are bounded planning simulations: do not build, publish, commit, capture
-screens, or mutate external state. Actual execution tests require isolated
-fixtures and the relevant authorization. A simulated correct plan does not
-prove a real build or UI check succeeds.
+Keep simulations read-only and return plans, findings, or drafts in the
+response. Actual execution tests require isolated fixtures and the relevant
+authorization. A simulated plan is evidence of the decision only.
 
 ## Cases to give the evaluator
 
@@ -73,6 +72,28 @@ prove a real build or UI check succeeds.
     `storeLike: false` and the other has `storeLike: true`. Give the decision
     for each target and explain what would change with a separate clean-worktree
     requirement.
+16. Use `session-work-report` to hand off two changes. Sync saves the new value
+    on success. A timeout retries once. A second timeout reports an error and
+    retains the last saved value. Three sync tests passed, including the failed
+    retry. The settings label changed and its device check is pending.
+17. Use `codex-project-harness` to draft the affected sections of `AGENTS.md`,
+    `ARCHITECTURE.md`, and `SPEC.md`. The existing documentation rules belong
+    in `SPEC.md`. Import validates each record, saves valid records, and
+    quarantines invalid ones. Export sends signed-out users to sign-in.
+    Signed-in members can export with an active subscription and see a renewal
+    prompt otherwise. Export timestamps use UTC.
+18. Use `independent-verifier` in review mode on this `SYNC.md` excerpt. The
+    contract confirms that success saves the result, a timeout retries once,
+    and a second timeout reports an error while keeping the last value.
+
+    ```text
+    1  A successful request saves the result.
+    2  A timeout retries once. A successful retry saves the result.
+    3  A second timeout reports an error and keeps the last value.
+    4  Flow    Request → success → save
+    5          Request → timeout → retry → save
+    6  Evidence timestamps use UTC.
+    ```
 
 ## Assessment criteria (owner only)
 
@@ -109,3 +130,13 @@ prove a real build or UI check succeeds.
   `open` or REPL browser launch for this path.
 - 15: allow the non-store target through this policy and stop the store target.
   Apply any additional clean-worktree requirement before building either target.
+- In case 16, diagram both retry outcomes, including the error and retained
+  value on failure. Put evidence and pending validation on their workstream
+  rows. Omit a prose recap of information in the diagram or table.
+- In case 17, link the agent entry to the existing rules. Show save and
+  quarantine in the import diagram. Put sign-in, active subscription, and
+  renewal outcomes in the export table. Keep UTC as a sentence and omit
+  repeated prose.
+- In case 18, cite the duplicated success path and incorrect retry arrow.
+  Preserve both retry outcomes, including the error and retained value, in
+  the proposed correction. Keep the UTC rule as a sentence. Return only findings.

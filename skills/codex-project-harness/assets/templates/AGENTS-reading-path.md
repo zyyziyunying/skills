@@ -1,5 +1,6 @@
 ## Read Before Editing
 
+- Read [link to existing documentation rules] before editing maintained docs.
 - Read `SPEC.md` or the linked product spec before interpreting goals, current behavior, compatibility posture, assumptions, or acceptance criteria.
 - Read `ARCHITECTURE.md` before changing module boundaries, dependencies, layers, shared interfaces, or cross-cutting concerns.
 - Read `TEST.md` or the linked quality source before adding tests, judging evidence, running conditional commands, or analyzing runtime bugs.

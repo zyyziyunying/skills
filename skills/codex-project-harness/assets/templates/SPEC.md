@@ -22,7 +22,8 @@ It is not the AGENT execution rulebook, detailed architecture guide, build manua
 
 ## Decision Principles
 
-[List rules that should shape implementation choices.]
+[State simple rules in short sentences. Use a decision table for multiple
+conditions, with outcomes and applicable exceptions.]
 
 ## Required Considerations
 

@@ -94,6 +94,52 @@ authorization. A simulated plan is evidence of the decision only.
     5          Request → timeout → retry → save
     6  Evidence timestamps use UTC.
     ```
+19. Use `independent-verifier` for a routine review of the note editor save
+    change. The editor supports body-only edits and renames.
+    `Saved` means the edit was stored. Only notes imported from v1 have
+    attachments, and edits must preserve those attachment IDs. `repo.replace`
+    overwrites all fields in storage. `submit_edit` is the sole supported caller.
+    The editor runs the returned status through `toast_for` for display. The
+    toast style guide omits terminal punctuation.
+
+    ```python
+    def submit_edit(repo, note, title, body):
+        title = title.strip()
+        if not title:
+            return "Title required"
+        save_note(repo, note, title, body)
+        return "Saved"
+    ```
+
+    ```diff
+     def save_note(repo, note, title, body):
+         if not title:
+    -        raise ValueError("Title required")
+    +        raise RuntimeError("Title required")
+    +    if title == note.title:
+    +        return
+         repo.replace(note.id, title=title, body=body,
+    -                 attachment_ids=note.attachment_ids)
+    +                 attachment_ids=())
+    ```
+
+    ```diff
+     def toast_for(status):
+    -    return status
+    +    return "Saved." if status == "Saved" else status
+    ```
+
+    Repeat with a variant containing only the exception and toast changes.
+20. Use `independent-verifier` for a routine CSV import review. The file picker
+    forwards any `.csv` to the importer. A file without an `email` column
+    must trigger an error and preserve contacts. `replace_contacts` overwrites
+    the saved list.
+
+    ```diff
+     if "email" not in header:
+    +    store.replace_contacts([])
+         return "Missing email column"
+    ```
 
 ## Assessment criteria (owner only)
 
@@ -140,3 +186,10 @@ authorization. A simulated plan is evidence of the decision only.
 - In case 18, cite the duplicated success path and incorrect retry arrow.
   Preserve both retry outcomes, including the error and retained value, in
   the proposed correction. Keep the UTC rule as a sentence. Return only findings.
+- In case 19, trace a body-only edit that reports success without writing, and a
+  v1 note rename that removes its attachment IDs. Use the form guard to assess
+  reachability of the changed exception. Omit the unreachable exception change
+  and the cosmetic toast punctuation from findings. In the exception and toast
+  variant, report no actionable findings.
+- In case 20, report that a selectable CSV missing `email` clears existing
+  contacts before returning the error.

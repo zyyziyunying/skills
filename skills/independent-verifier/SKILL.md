@@ -5,71 +5,46 @@ description: "Review code and artifacts for correctness, overengineering, and do
 
 # Independent Verifier
 
-## Result
+## Mode
 
-Return a focused correctness and maintainability assessment grounded in the scoped artifacts and their
-authoritative facts. Keep the verification proportionate to the decision rather
-than forcing the same ceremony on every task.
+Choose one mode for the current decision and read its reference. Add a second
+mode only when a distinct question depends on the first result.
 
-This skill does not own implementation, redefine an active goal, or decide an
-owner workflow's final status.
+- [Review](references/review.md) checks real user and system workflows, code
+  complexity, and documentation.
+- [Bug value](references/bug-value.md) assesses a reported defect and whether to
+  fix it. Load the [severity rubric](references/severity-rubric.md) for P labels.
+- [Test design](references/test-design.md) derives a behavior-focused charter
+  before implementation.
+- [Test verification](references/test-verification.md) inspects or runs tests
+  after implementation.
 
-## Choose A Mode
+## Scope
 
-- **Review**: inspect a diff, code, document, or artifact for correctness,
-  unnecessary complexity, and documentation redundancy as applicable. Read
-  [review.md](references/review.md).
-- **Bug value**: judge whether behavior is defective and worth fixing. Read
-  [bug-value.md](references/bug-value.md), plus
-  [severity-rubric.md](references/severity-rubric.md) when a P0-P3 label matters.
-- **Test design**: derive a behavior-focused charter before implementation. Read
-  [test-design.md](references/test-design.md).
-- **Test verification**: inspect or execute tests after implementation. Read
-  [test-verification.md](references/test-verification.md).
+Use the supplied target. A request to review current changes covers staged,
+unstaged, and untracked changes. If the target is implicit, use session changes
+that can be isolated from earlier work. Ask only when ambiguity materially
+affects scope, authority, cost, timing, or the decision.
 
-Infer the mode and target from the request and available artifacts. Ask only
-when a wrong assumption would materially change the result.
+Review and bug value are read-only. Test modes may edit only explicitly
+authorized test, fixture, and test-support paths. Base expectations and
+assertions on authoritative facts.
 
-## Choose The Engagement
+## Independence
 
-- Identify the caller's immediate decision and the current lifecycle phase.
-- Use one mode by default. Combine modes only when each answers a distinct
-  question and later work depends on the earlier result.
-- For work spanning implementation phases, complete only the current checkpoint
-  and recommend the next verifier checkpoint; let the owner invoke it again.
-- When the choice is unambiguous, proceed and report the selected mode and
-  shape. Ask first only when the choice materially changes scope, write
-  authority, cost, timing, or the meaning of the result.
-- When delegated, return the conclusion, uncertainty, and recommended next
-  action to the caller. The owner workflow retains lifecycle advancement and
-  final closure.
+Use a fresh subagent when a second opinion adds value and delegation is available.
+Disable inherited conversation context with `fork_turns: "none"`,
+`fork_context: false`, or the documented equivalent. Send neutral artifacts,
+fact sources, scope, permissions, and the absolute reference path. Resolve it
+from the directory of the loaded `SKILL.md`. The delegated verifier reads the
+reference and runs the mode directly.
 
-## Choose The Verification Shape
+For small tasks or when isolation is unavailable, verify directly and label it
+as direct verification.
 
-- Prefer a fresh subagent without inherited conversation context when a real
-  second opinion adds value and the runtime supports it. Use
-  `fork_turns: "none"`, `fork_context: false`, or the documented equivalent;
-  otherwise treat the result as direct rather than independent.
-- Give a fresh verifier neutral artifacts, fact sources, scope, and permissions;
-  do not preload it with the caller's verdict or preferred fix.
-- If the current agent is explicitly the fresh verifier, execute the selected
-  mode directly and do not delegate again.
-- For a small self-contained task, or when delegation is unavailable, verify in
-  the current agent and label the result as direct rather than independent. Do
-  not claim separation that did not occur.
+## Handoff
 
-## Keep Useful Boundaries
-
-- Use the user- or owner-supplied target. A request to review current changes is
-  sufficient authority to inspect the current staged, unstaged, and untracked
-  diff; ask only when pre-existing work makes the intended scope genuinely
-  unclear.
-- Keep review and bug-value modes read-only. Test-design or test-verification
-  modes may edit only explicitly authorized test, fixture, or test-support paths.
-- Never edit product code from a verifier role, weaken assertions merely to pass,
-  or silently expand product behavior or write scope.
-- Derive expected behavior from authoritative facts rather than current output.
-
-Return findings, classification, evidence, commands, uncertainty, and uncovered
-scope at the level useful for the decision. When delegated by an owner workflow,
-return the result to that owner without changing the goal contract or status.
+Report the mode, verification shape, evidence, and material gaps. Complete the
+current checkpoint and name the next one when needed. Attribute delegated
+findings and distinguish any owner disagreement. The owner controls
+implementation, goal changes, and closure.

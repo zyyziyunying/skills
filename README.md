@@ -63,6 +63,7 @@ npx skills add zyyziyunying/skills --all
 | `humanizer` | Manual-only English prose humanizer for removing AI-writing tells. |
 | `independent-verifier` | Focused review, bug triage, test design, and test verification with proportionate independence. |
 | `local-image-to-webp` | Convert local images to WebP while preserving originals. |
+| `mac-android-usb-sharing` | Share a Mac's internet connection with Android over USB and troubleshoot Gnirehtet. |
 | `playwright` | Browser automation through Playwright CLI and wrapper scripts. |
 | `playwright-interactive` | Persistent Playwright browser and Electron debugging. |
 | `r8-analyzer` | Audit Android R8 configuration, analyzer reports, and keep-rule risk. |

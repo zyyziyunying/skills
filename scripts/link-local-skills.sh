@@ -26,13 +26,21 @@ fi
 
 desired_names=()
 desired_dirs=()
+count=0
 for skill_dir in "$skill_source_dir"/*; do
   [ -d "$skill_dir" ] || continue
-  [ -f "$skill_dir/SKILL.md" ] || continue
+
+  skill_count=0
+  for skill_file in "$skill_dir/SKILL.md" "$skill_dir"/*/SKILL.md; do
+    [ -f "$skill_file" ] || continue
+    skill_count=$((skill_count + 1))
+  done
+  [ "$skill_count" -gt 0 ] || continue
 
   skill_name="$(basename "$skill_dir")"
   desired_names+=("$skill_name")
   desired_dirs+=("$skill_dir")
+  count=$((count + skill_count))
 done
 
 is_desired_skill() {
@@ -141,24 +149,26 @@ for ((index = 0; index < stale_local_count; index++)); do
   rm "$link_path"
 done
 
-count=0
+ensure_symlink() {
+  local link_path="$1"
+  local target_path="$2"
+  if [ -L "$link_path" ]; then
+    if [ "$(readlink "$link_path")" = "$target_path" ]; then
+      return 0
+    fi
+    rm "$link_path"
+  fi
+  ln -s "$target_path" "$link_path"
+}
+
 for ((index = 0; index < desired_count; index++)); do
   skill_name="${desired_names[$index]}"
   skill_dir="${desired_dirs[$index]}"
   local_link="$local_root/$skill_name"
   codex_link="$codex_root/$skill_name"
 
-  if [ -L "$local_link" ]; then
-    rm "$local_link"
-  fi
-  ln -s "$skill_dir" "$local_link"
-
-  if [ -L "$codex_link" ]; then
-    rm "$codex_link"
-  fi
-  ln -s "$local_link" "$codex_link"
-
-  count=$((count + 1))
+  ensure_symlink "$local_link" "$skill_dir"
+  ensure_symlink "$codex_link" "$local_link"
 done
 
 printf 'Linked %s skills into %s\n' "$count" "$local_root"

@@ -3,7 +3,7 @@
 This repository packages my personal agent skills for installation with `npx skill`.
 Most skills are maintained for Flutter project work, with a few supporting workflows for Git, browser automation, screenshots, and project documentation.
 
-The installable tree lives under `skills/<skill-name>/SKILL.md`. In the local setup, `~/.agents/skills/<skill-name>` should be a symlink to this tree, and `~/.codex/skills/<skill-name>` should link through `~/.agents/skills/<skill-name>` so Codex discovers the same managed copy.
+Standalone skills live at `skills/<skill-name>/SKILL.md`. Grouped skills live one level deeper, such as `skills/threejs/<skill-name>/SKILL.md`. Each top-level skill or group is linked into `~/.agents/skills/`, and Codex links through that directory.
 
 Breaking changes and migration notes are tracked in [CHANGELOG.md](CHANGELOG.md).
 
@@ -84,7 +84,7 @@ entrypoint owns its workflow and reference routing.
 
 ## Maintain local discovery
 
-Edit skills directly under `skills/<skill-name>`. To refresh local agent and Codex discovery links:
+Edit skills directly in the installable tree. Refresh local agent and Codex discovery links after adding or moving a skill.
 
 ```bash
 ./scripts/link-local-skills.sh
@@ -96,10 +96,11 @@ Then verify CLI discovery:
 npx skills add ./skills --list --full-depth
 ```
 
-For `npx skill`, the package specifier must start with `skills/`, so the published GitHub path must remain:
+For `npx skill`, use the skill directory path starting with `skills/`.
 
 ```text
-skills/<skill-name>/SKILL.md
+skills/<skill-name>
+skills/threejs/<skill-name>
 ```
 
 ## Validate workflow changes

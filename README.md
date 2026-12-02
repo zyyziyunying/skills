@@ -1,47 +1,61 @@
 # skills
 
-This repository packages my personal agent skills for installation with `npx skill`.
-Most skills are maintained for Flutter project work, with a few supporting workflows for Git, browser automation, screenshots, and project documentation.
+This repository packages my personal agent skills for Flutter, 3D development,
+and day-to-day engineering workflows.
 
-Standalone skills live at `skills/<skill-name>/SKILL.md`. Grouped skills live one level deeper, such as `skills/threejs/<skill-name>/SKILL.md`. Each top-level skill or group is linked into `~/.agents/skills/`, and Codex links through that directory.
+## Repository layout
 
-Breaking changes and migration notes are tracked in [CHANGELOG.md](CHANGELOG.md).
+| Location | Use |
+| --- | --- |
+| `skills/<skill-name>/SKILL.md` | A skill maintained independently. |
+| `skills/<group>/<skill-name>/SKILL.md` | A skill in a family organized around the same engine or upstream package. |
+
+Keep each skill's resources in its own directory. Use one level of grouping.
+Link local installs through the top-level skill or group directory.
+Find path changes and migration steps in [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `npx skill`
 
-After this repository is published to GitHub, install one skill with:
-
-```bash
-SKILL_BASE_URL=https://github.com/zyyziyunying/skills/tree/main npx skill skills/<skill-name>
-```
-
-Example:
+Pass the skill's directory path starting with `skills/`.
 
 ```bash
 SKILL_BASE_URL=https://github.com/zyyziyunying/skills/tree/main npx skill skills/flutter-best-layout
+SKILL_BASE_URL=https://github.com/zyyziyunying/skills/tree/main npx skill skills/flutter_scene/flutter_scene-idioms
 ```
 
-`npx skill` installs into the current directory at:
-
-```text
-.codebuddy/skills/<skill-name>
-```
+The installer preserves the path after `skills/` under `.codebuddy/skills/`.
 
 ## Install with `npx skills`
 
-The newer `skills` CLI can also scan this repository directly:
+The `skills` CLI selects skills by the `name` in their `SKILL.md`. Replace
+`flutter_scene-idioms` with the skill you want.
 
 ```bash
-npx skills add zyyziyunying/skills --skill <skill-name>
+npx skills add zyyziyunying/skills --skill flutter_scene-idioms
 ```
 
-Install all skills:
+`--all` installs the full catalog.
 
 ```bash
 npx skills add zyyziyunying/skills --all
 ```
 
+For macOS browser checks with `playwright-interactive` or `ui-visual-review`,
+install `playwright` alongside them to provide the shared browser runtime guide.
+
 ## Available skills
+
+### Skill groups
+
+| Group | Purpose |
+| --- | --- |
+| [Flutter Scene](skills/flutter_scene) | Scene APIs, gameplay, lighting, performance, procedural content, and render verification. |
+| [Three.js](skills/threejs) | Engine APIs and browser game production. Use [Three.js Game Director](skills/threejs/threejs-game-director/SKILL.md) for whole-game work. |
+
+This repository adapts `flutter_scene-performance` to match the source of the
+release that supplies all six skills. [flutter_scene 0.24.3](https://pub.dev/packages/flutter_scene/versions/0.24.3)
+
+### Standalone skills
 
 | Skill | Purpose |
 | --- | --- |
@@ -52,12 +66,6 @@ npx skills add zyyziyunying/skills --all
 | `flutter-best-layout` | Simple Flutter widget choices with flexible constraints and focused layout guardrails. |
 | `flutter-implement-json-serialization` | Choose and implement project-aware generated, hybrid, or manual Flutter JSON serialization. |
 | `flutter-release-packager` | Guide Flutter release packaging with preflight checks and artifact evidence. |
-| `flutter_scene-idioms` | Correct Flutter Scene APIs, initialization, transforms, model loading, and common traps. |
-| `flutter_scene-kit` | Flutter Scene gameplay components, character movement, camera rigs, and environments. |
-| `flutter_scene-looks` | Flutter Scene lighting and post-processing presets. |
-| `flutter_scene-performance` | Measure Flutter Scene frame budgets and diagnose performance. |
-| `flutter_scene-procedural` | Generate Flutter Scene terrain, noise, geometry, and instanced content. |
-| `flutter_scene-verification-loop` | Verify Flutter Scene output through settled captures, logs, and comparisons. |
 | `git-commit-helper` | Plan and create intentional atomic git commits. |
 | `goal-first-development` | Goal workflow with concise goal docs, contracts, validation, and evidence. |
 | `humanizer` | Manual-only English prose humanizer for removing AI-writing tells. |
@@ -71,8 +79,6 @@ npx skills add zyyziyunying/skills --all
 | `screenshot` | Capture desktop or app screenshots when OS-level capture is needed. |
 | `ui-visual-review` | Review rendered UI across viewports and states, with screenshot evidence and explicit validation limits. |
 
-The six `flutter_scene-*` skills originate from [flutter_scene 0.24.3](https://pub.dev/packages/flutter_scene/versions/0.24.3). `flutter_scene-performance` is maintained locally to align its measurement guidance with that version's source; the other five skill trees remain unchanged.
-
 ## Recommended workflow entry
 
 Use [goal-first-development](skills/goal-first-development/SKILL.md) when you
@@ -84,23 +90,19 @@ entrypoint owns its workflow and reference routing.
 
 ## Maintain local discovery
 
-Edit skills directly in the installable tree. Refresh local agent and Codex discovery links after adding or moving a skill.
+Edit skills directly in the installable tree. Refresh the links in
+`~/.agents/skills/` and the corresponding Codex links after adding or moving a skill.
 
 ```bash
 ./scripts/link-local-skills.sh
 ```
 
-Then verify CLI discovery:
+Use `./skills` as the local CLI source to scope discovery to the installable
+tree. Add `--full-depth` to discover skills inside groups.
 
 ```bash
 npx skills add ./skills --list --full-depth
-```
-
-For `npx skill`, use the skill directory path starting with `skills/`.
-
-```text
-skills/<skill-name>
-skills/threejs/<skill-name>
+npx skills add ./skills --full-depth --skill flutter_scene-idioms
 ```
 
 ## Validate workflow changes

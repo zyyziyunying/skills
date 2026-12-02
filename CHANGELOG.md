@@ -35,6 +35,12 @@ All notable changes to this repository will be documented in this file.
 
 ### Breaking Changes
 
+- Moved the six Flutter Scene skills to `skills/flutter_scene/`.
+  Update path-based installs from `skills/flutter_scene-<topic>` to
+  `skills/flutter_scene/flutter_scene-<topic>`. Continue invoking them by their
+  `flutter_scene-*` names. Run `./scripts/link-local-skills.sh` to refresh
+  local discovery links.
+
 - `humanizer` now treats punctuation and paragraph structure as contextual
   editing choices, preserving explicit requested format and author voice.
   - Affected callers: prompts relying on automatic dash removal or preserving

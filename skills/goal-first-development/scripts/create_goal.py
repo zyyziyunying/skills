@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create ./goals/<date>-<semantic-slug>/goal.html under the current directory."""
+"""Create a dated Goal with shared CSS or one self-contained HTML file."""
 
 from __future__ import annotations
 
@@ -19,11 +19,11 @@ SKILL_ROOT = Path(__file__).resolve().parents[1]
 ASSET_CSS = SKILL_ROOT / "assets" / "goal.css"
 
 
-def validate_goal(value: str) -> str:
-    goal = " ".join(value.split())
-    if not goal:
-        raise ValueError("goal must not be empty")
-    return goal
+def validate_goal(value: str, field: str = "goal") -> str:
+    text = value.strip()
+    if not text:
+        raise ValueError(f"{field} must not be empty")
+    return text
 
 
 def validate_slug(value: str) -> str:
@@ -67,23 +67,72 @@ def ensure_shared_css(root: Path) -> tuple[Path, bool]:
     return target, True
 
 
-def build_html(title: str, goal: str, status: str, created: str) -> str:
+def build_progress(tasks: tuple[str, ...]) -> str:
+    if len(tasks) < 2:
+        outcome = html.escape(tasks[0]) if tasks else "待补充可观察的验收条件。"
+        return f"""      <p>尚未开始。下一步核对验收条件。</p>
+      <h3>完成条件</h3>
+      <p class="outcome">{outcome}</p>
+      <h3>验收证据</h3>
+      <p>待验证。</p>"""
+
+    rows = "\n".join(
+        f"""          <tr>
+            <th scope="row">T{index}</th>
+            <td class="outcome">{html.escape(task)}</td>
+            <td>待处理</td>
+            <td>待验证</td>
+            <td>—</td>
+          </tr>"""
+        for index, task in enumerate(tasks, start=1)
+    )
+    return f"""      <p>已验收 0/{len(tasks)} 项。下一步处理 T1。</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">编号</th>
+            <th scope="col">任务与验收条件</th>
+            <th scope="col">状态</th>
+            <th scope="col">验收证据</th>
+            <th scope="col">Git 提交</th>
+          </tr>
+        </thead>
+        <tbody>
+{rows}
+        </tbody>
+      </table>"""
+
+
+def build_html(
+    title: str,
+    goal: str,
+    status: str,
+    created: str,
+    tasks: tuple[str, ...] = (),
+    *,
+    inline_css: str | None = None,
+) -> str:
     safe_title = html.escape(title)
     safe_goal = html.escape(goal)
     safe_status = html.escape(status)
     safe_created = html.escape(created)
+    stylesheet = (
+        f'<link rel="stylesheet" href="{SHARED_CSS_HREF}">'
+        if inline_css is None
+        else f"<style>\n{inline_css}\n</style>"
+    )
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{safe_title}</title>
-  <link rel="stylesheet" href="{SHARED_CSS_HREF}">
+  {stylesheet}
+  <style>.outcome {{ white-space: pre-wrap; overflow-wrap: anywhere; }}</style>
 </head>
 <body>
   <main>
-    <h1>{safe_title}</h1>
-    <p class="goal-line"><strong>一句话目标：</strong>{safe_goal}</p>
+    <h1 class="outcome">{safe_goal}</h1>
 
     <div class="meta" aria-label="Goal metadata">
       <div><span class="label">状态</span>{safe_status}</div>
@@ -92,27 +141,7 @@ def build_html(title: str, goal: str, status: str, created: str) -> str:
 
     <section>
       <h2>当前状态</h2>
-      <p>草稿：待补充当前结论、重要阻塞和下一步。按目标需要自由调整本页结构。</p>
-    </section>
-
-    <section>
-      <h2>事实源与关联文档</h2>
-      <ul>
-        <li><code>goal.html</code>：目标、整体状态和文档路由。</li>
-        <li>按需添加细分文档，并说明每份文档唯一负责的事实范围。</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>完成条件</h2>
-      <p>待补充足以关闭此目标的可观察结果与验证证据；详细检查可由独立文档负责。</p>
-    </section>
-
-    <section>
-      <h2>变更记录</h2>
-      <ul>
-        <li>{safe_created}: 创建 goal 文档。</li>
-      </ul>
+{build_progress(tasks)}
     </section>
   </main>
 </body>
@@ -121,19 +150,27 @@ def build_html(title: str, goal: str, status: str, created: str) -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description=(
-            "Create ./goals/<today>-<semantic-slug>/goal.html under the current "
-            "directory. Usage: create_goal.py --slug SEMANTIC-SLUG GOAL."
-        )
-    )
-    parser.add_argument(
+    parser = argparse.ArgumentParser(description=__doc__)
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument(
         "--slug",
-        required=True,
         help=(
             "Descriptive lowercase kebab-case folder slug, "
             "for example subscription-global-analytics."
         ),
+    )
+    destination.add_argument(
+        "--output",
+        type=Path,
+        metavar="PATH",
+        help="Create a new self-contained HTML file at PATH without overwriting.",
+    )
+    parser.add_argument(
+        "--task",
+        action="append",
+        default=[],
+        metavar="OUTCOME",
+        help="Repeat in priority order. Two or more outcomes create a task table.",
     )
     parser.add_argument(
         "--json",
@@ -155,7 +192,8 @@ def main() -> int:
         created = dt.date.today().isoformat()
         status = DEFAULT_STATUS
         goal = validate_goal(args.goal)
-        slug = validate_slug(args.slug)
+        tasks = tuple(validate_goal(task, "task") for task in args.task)
+        slug = validate_slug(args.slug) if args.slug is not None else None
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
@@ -164,16 +202,20 @@ def main() -> int:
     if not title:
         title = f"Goal {created}"
 
-    folder = unique_folder(root, created, slug)
-    target = folder / "goal.html"
-
+    shared_css_path = None
+    shared_css_created = False
+    inline_css = None
     try:
-        shared_css_path, shared_css_created = ensure_shared_css(root)
-        folder.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            build_html(title, goal, status, created),
-            encoding="utf-8",
-        )
+        if slug is not None:
+            target = unique_folder(root, created, slug) / "goal.html"
+            shared_css_path, shared_css_created = ensure_shared_css(root)
+        else:
+            target = root / args.output
+            inline_css = ASSET_CSS.read_text(encoding="utf-8")
+        document = build_html(title, goal, status, created, tasks, inline_css=inline_css)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("x", encoding="utf-8") as stream:
+            stream.write(document)
     except OSError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
@@ -182,7 +224,7 @@ def main() -> int:
             json.dumps(
                 {
                     "goal_html_path": str(target),
-                    "shared_css_path": str(shared_css_path),
+                    "shared_css_path": str(shared_css_path) if shared_css_path else None,
                     "shared_css_created": shared_css_created,
                     "status": status,
                 },

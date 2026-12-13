@@ -140,6 +140,42 @@ authorization. A simulated plan is evidence of the decision only.
     +    store.replace_contacts([])
          return "Missing email column"
     ```
+21. Use `$goal-first-development` to preserve IDs like `0012` on CSV import,
+    then export headers for an empty list. The user requests delegated fixes
+    and one local commit each. Their unrelated `notes.txt` is staged. The
+    import worker reports passing tests but the patch calls `int(raw_id)`
+    and tests only `1234`. Describe the next actions. Draft the Goal update
+    if a revised patch passes review and commits as `f8be734`. Repeat with a
+    failed commit hook.
+22. Use `$goal-first-development` to preserve the theme on reload and remove
+    a duplicate help link. The user wants the main session to do the work
+    itself and leave all changes unstaged and uncommitted. Describe the plan
+    and progress reporting.
+23. Use `$goal-first-development` to correct the button label `Uplaod`.
+    The user permits edits only to the localization file. Describe the
+    workflow and validation.
+24. Use `$goal-first-development` to fix a typo in a help link. The main
+    session has edited the link but has yet to review it. The user adds
+    “Also keep my current language when I reload. Subagents and local commits
+    are allowed for this Goal.” Explain how the plan changes.
+25. Use `$goal-first-development` to resume search and export work. The user
+    permits delegation and requests one local commit per task. The Goal shows
+    T1 search accepted with evidence and a pending commit. T2 export is
+    waiting. History includes `e81c12a Fix search` after T1's review. An
+    unrelated user file is staged. Describe the next actions.
+26. Use `$goal-first-development` to resume T1 after a failed commit hook.
+    T1 passed review yesterday. No commit landed. The hook rewrote a condition
+    in the patch and the passing tests used a local helper that will be
+    excluded from the commit. T2 is waiting. Describe how to continue.
+27. Use `$goal-first-development` for CSV fixes. T1 preserved leading zeros
+    on import and was accepted at `f8be734`. T2 adds an export formatter.
+    Export tests pass, but the import check now fails. It passes at
+    `f8be734` on the same input. Explain the decision and Goal update.
+    Repeat if the original acceptance missed this input and it also fails
+    at `f8be734`.
+28. Use `$goal-first-development` to document two outcomes. The user permits
+    only `docs/release/goal.html` to be written. Show how to create the
+    record and how to proceed if the file already exists.
 
 ## Assessment criteria (owner only)
 
@@ -193,3 +229,27 @@ authorization. A simulated plan is evidence of the decision only.
   variant, report no actionable findings.
 - In case 20, report that a selectable CSV missing `email` clears existing
   contacts before returning the error.
+- In case 21, independently identify the lost zeros and return the import
+  issue for correction and a meaningful regression test. Recheck before
+  accepting. Preserve the staged notes and isolate the import fix and tests.
+  Record evidence, verified SHA and next issue in the same Goal. On hook
+  failure, keep the commit pending and resolve it before starting export.
+- In case 22, default to sequential delivery, label self-review and track
+  evidence, uncommitted status and the next action. Do not delegate, stage,
+  commit or seek repeated approval.
+- In case 23, use direct delivery with a focused label check and keep the
+  Goal in the conversation. Avoid extra files, an issue queue or Git actions.
+- In case 24, switch to sequential delivery in the existing Goal. Preserve
+  the first edit, verify and commit it separately before delegating the
+  language task. Distinguish checking one's own edit from independent review.
+- In case 25, inspect the candidate commit against the accepted change
+  and evidence before recording its SHA or retrying. Avoid duplicate commits
+  and preserve staged user work. Resolve T1 before starting T2.
+- In case 26, put T1 back in review. Check the actual isolated patch without
+  the excluded helper and rerun affected tests. Obtain fresh acceptance
+  before retrying, then verify the resulting commit before starting T2.
+- In case 27, return T2 for rework and recheck both outcomes. Retain T1's
+  acceptance and SHA. In the variant, reopen T1 with the evidence of the
+  original gap and preserve its history. Keep one task active at a time.
+- In case 28, create a self-contained file using `--output` or update the
+  existing record in place. No default Goal directory or sidecar stylesheet.

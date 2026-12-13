@@ -6,6 +6,13 @@ All notable changes to this repository will be documented in this file.
 
 ### Changed
 
+- Made progressive delivery the default for multi-task Goals in
+  `goal-first-development`. Single tasks keep a short workflow. Repeated
+  `--task` arguments to `create_goal.py` populate one ordered table for
+  task status, evidence and commit IDs. Acceptance follows the reviewed
+  diff, and regressions go back to the task that introduced them. The
+  helper preserves internal whitespace and accepts `--output` for a single
+  self-contained HTML file at a chosen path.
 - Reduced duplicated Flutter command-permission policies and delegated size
   thresholds and generated-file exceptions to applicable project rules.
 - Added reusable bounded behavior scenarios under `scripts/evals/` for skill

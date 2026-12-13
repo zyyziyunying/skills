@@ -67,7 +67,7 @@ release that supplies all six skills. [flutter_scene 0.24.3](https://pub.dev/pac
 | `flutter-implement-json-serialization` | Choose and implement project-aware generated, hybrid, or manual Flutter JSON serialization. |
 | `flutter-release-packager` | Guide Flutter release packaging with preflight checks and artifact evidence. |
 | `git-commit-helper` | Plan and create intentional atomic git commits. |
-| `goal-first-development` | Goal workflow with concise goal docs, contracts, validation, and evidence. |
+| `goal-first-development` | Track one Goal and deliver multiple tasks one at a time by default. |
 | `humanizer` | Manual-only English prose humanizer for removing AI-writing tells. |
 | `independent-verifier` | Focused review, bug triage, test design, and test verification with proportionate independence. |
 | `local-image-to-webp` | Convert local images to WebP while preserving originals. |
@@ -81,8 +81,12 @@ release that supplies all six skills. [flutter_scene 0.24.3](https://pub.dev/pac
 
 ## Recommended workflow entry
 
-Use [goal-first-development](skills/goal-first-development/SKILL.md) when you
-explicitly want goal-driven delivery and goal documentation.
+Explicitly invoke [goal-first-development](skills/goal-first-development/SKILL.md)
+for goal-driven delivery. Single tasks stay lightweight. Multiple tasks default
+to [progressive delivery](skills/goal-first-development/SKILL.md#progressive-delivery).
+The main session reviews each outcome and records evidence before moving on.
+Delegation and per-task commits follow the user's authorization.
+
 [Codex Project Harness](skills/codex-project-harness/SKILL.md) owns project
 knowledge organization; [Independent Verifier](skills/independent-verifier/SKILL.md)
 provides bounded verification and can also be used on its own. Each skill's

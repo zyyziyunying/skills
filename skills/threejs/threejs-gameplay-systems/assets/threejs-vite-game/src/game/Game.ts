@@ -41,7 +41,7 @@ export class Game {
     maxDpr: 2,
   };
 
-  private readonly debugTools: DebugTools;
+  private readonly debugTools?: DebugTools;
   private frame = 0;
   private score = 0;
   private elapsed = 0;
@@ -61,10 +61,12 @@ export class Game {
     const dashButton = this.getElement('#dash-button');
     this.input = new InputController(stick, knob, dashButton);
 
-    this.debugTools = new DebugTools(this.tuning, () => {
-      this.renderer.toneMappingExposure = this.tuning.exposure;
-      resizeRenderer(this.renderer, this.camera, this.tuning.maxDpr);
-    });
+    if (import.meta.env.DEV) {
+      this.debugTools = new DebugTools(this.tuning, () => {
+        this.renderer.toneMappingExposure = this.tuning.exposure;
+        resizeRenderer(this.renderer, this.camera, this.tuning.maxDpr);
+      });
+    }
 
     this.createScene();
     this.hud.setTarget(this.pickups.length);
@@ -82,12 +84,14 @@ export class Game {
     this.loop.stop();
     this.input.dispose();
     this.audio.dispose();
-    this.debugTools.dispose();
+    if (import.meta.env.DEV) {
+      this.debugTools?.dispose();
+      delete window.__THREE_GAME_DIAGNOSTICS__;
+      delete window.__THREE_GAME_TEST_HOOKS__;
+    }
     for (const pickup of this.pickups) pickup.dispose();
     this.player.dispose();
     this.renderer.dispose();
-    window.__THREE_GAME_DIAGNOSTICS__ = undefined;
-    window.__THREE_GAME_TEST_HOOKS__ = undefined;
   }
 
   private update(delta: number, elapsed: number): void {
@@ -254,6 +258,7 @@ export class Game {
   }
 
   private installTestHooks(): void {
+    if (!import.meta.env.DEV) return;
     // Deterministic hooks consumed by tests/visual-regression.template.ts and
     // bot playtests. Keep these real when evolving the game: silent no-op hooks
     // produce flaky screenshot baselines.
@@ -282,7 +287,7 @@ export class Game {
         this.publishDiagnostics();
       },
       hideDebugUi: (hidden: boolean) => {
-        this.debugTools.setHidden(hidden);
+        this.debugTools?.setHidden(hidden);
       },
     };
   }
@@ -310,6 +315,7 @@ export class Game {
   }
 
   private publishDiagnostics(): void {
+    if (!import.meta.env.DEV) return;
     const info = this.renderer.info;
     window.__THREE_GAME_DIAGNOSTICS__ = {
       frame: this.frame,

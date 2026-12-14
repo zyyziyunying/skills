@@ -16,6 +16,8 @@ Apply the full list for a release or a complete game. For a narrow change select
 
 ## Production release
 
+In scaffold games, run `npm run verify:production` to build and test a fresh preview on port 4188. The smoke test checks visible progress and verifies that even `?debug` exposes no tuning GUI or test globals. Adapt its input and progress assertion when replacing the starter loop. Use named states, seeded captures, diagnostics and bot playtests on the dev server only. For a production pixel check, use the actual preview URL without `--seed` or a named state.
+
 - Production build passes, and the production preview or static server is the thing actually tested.
 - Vite `base` and asset URLs match the target host; public assets load under the static-hosting assumption.
 - Debug GUI, diagnostics overlays, verbose logging, and test shortcuts are gated or removed from the player-facing build.

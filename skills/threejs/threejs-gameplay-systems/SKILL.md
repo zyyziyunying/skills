@@ -25,6 +25,8 @@ python3 <this-skill-dir>/scripts/create_threejs_game.py ./my-game
 
 Copies `assets/threejs-vite-game/`, rewrites the project name, and gives the game its own visual test and canvas inspector. `--force` copies into a non-empty directory, overwriting files that collide with the scaffold and leaving everything else in place.
 
+Use `npm run verify:visual` for the development hooks and `npm run verify:production` for the built preview. Adapt the starter's input path and visible score assertion to the new game. Follow `threejs-qa-release` for browser setup, including the shared macOS CDP session.
+
 ## Design first
 
 For broad game creation or a substantial design change, write three short artifacts or update the existing ones. A narrow mechanic fix uses the existing design and preserves unrelated systems:

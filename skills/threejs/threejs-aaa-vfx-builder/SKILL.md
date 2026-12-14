@@ -1,6 +1,6 @@
 ---
 name: threejs-aaa-vfx-builder
-description: "Author AAA real-time Three.js game VFX: combat abilities, spells, weapon fire, melee slashes, explosions, shields, portals, boosts, and environmental FX. Covers 5-beat choreography, anti-circle 3D topology diversity, 2-pass HDR DepthTexture soft particles and contact rims, procedural noise/curl-flowmap atlases, NaN-safe stylized shaders, dynamic trails and fractal lightning, bone-anchored cast/muzzle anticipation, and optical shockwave/heat-haze/lensing/impact-frame post passes. Use when building or upgrading game VFX; not for base hero/world modeling (threejs-aaa-graphics-builder) or core gameplay/hitstop mechanics (threejs-gameplay-systems)."
+description: "Build or refine real-time Three.js game effects such as spells, explosions, shields, portals, trails, soft particles and impact distortion. Focus on visual timing and rendering. Leave world modeling and gameplay mechanics to their respective skills."
 ---
 
 # Three.js AAA VFX Builder

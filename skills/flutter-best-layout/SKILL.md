@@ -1,6 +1,6 @@
 ---
 name: flutter-best-layout
-description: Design, implement, review, or fix Flutter UI layouts by choosing simple widget patterns and flexible constraints. Use for pages, components, responsive layouts, overflow problems, translating screenshots or Figma designs into Flutter, and related app-style layout previews.
+description: "Design, implement, review or fix Flutter widget layouts and constraints. Use for responsive pages, overflow, screenshot or Figma implementation, and app-style layout previews."
 ---
 
 # Flutter Best Layout

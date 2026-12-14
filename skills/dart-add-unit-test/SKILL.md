@@ -1,6 +1,6 @@
 ---
 name: dart-add-unit-test
-description: Write and organize unit tests for functions, methods, and classes using `package:test`. Use when creating new logic or fixing bugs to ensure code remains correct and regression-free.
+description: "Write unit and regression tests for Dart logic in Dart or Flutter projects using package:test or flutter_test. Use for functions, methods and classes that can be tested without rendering widgets."
 ---
 # Dart Unit Tests
 

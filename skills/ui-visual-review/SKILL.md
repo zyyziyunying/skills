@@ -1,6 +1,6 @@
 ---
 name: ui-visual-review
-description: Inspect rendered UI across relevant viewports and states, check layout and interactions, and deliver annotated screenshot evidence. Use for visual QA, responsive layout review, and screenshot acceptance of existing web or app interfaces. Do not use for screenshot capture alone, designing a new UI, or unit/widget test authoring alone.
+description: "Inspect an existing rendered web or app UI across viewports and states. Verify layout and interactions with annotated screenshots. Exclude capture alone, new UI design and unit or widget test authoring alone."
 ---
 
 # UI Visual Review

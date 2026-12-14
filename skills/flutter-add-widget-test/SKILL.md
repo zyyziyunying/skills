@@ -1,6 +1,6 @@
 ---
 name: flutter-add-widget-test
-description: Implement a component-level test using `WidgetTester` to verify UI rendering and user interactions (tapping, scrolling, entering text). Use when validating that a specific widget displays correct data and responds to events as expected.
+description: "Write Flutter widget tests with WidgetTester to verify rendering, loading states, taps, scrolling, text input and navigation in a component test harness."
 ---
 # Flutter Widget Tests
 

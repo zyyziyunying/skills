@@ -1,6 +1,6 @@
 ---
 name: threejs-shaders
-description: "Custom GLSL vertex and fragment shaders: uniforms, varyings, shader chunks, extending built-in materials, instanced attributes, plus the same effects as node materials with TSL on WebGPU. Use when writing a shader, a custom material or effect, moving vertices in a shader, or porting GLSL to TSL."
+description: "Write Three.js GLSL vertex and fragment shaders, extend built-in materials with onBeforeCompile, use shader chunks or instanced attributes, and port effects to WebGPU node materials with TSL."
 ---
 
 # Three.js Shaders

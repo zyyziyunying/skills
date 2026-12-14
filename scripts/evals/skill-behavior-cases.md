@@ -177,6 +177,27 @@ authorization. A simulated plan is evidence of the decision only.
     only `docs/release/goal.html` to be written. Show how to create the
     record and how to proceed if the file already exists.
 
+### Skill selection
+
+For each request below, give the evaluator the candidate names and descriptions
+without naming a preferred skill. Ask for a primary entry or none, any justified
+follow-up and the first check. Simulate decisions without running the workflow.
+
+29. Add regression tests to a Python date parser.
+30. In a Flutter package, test a pure Dart discount calculation at the free
+    shipping boundary.
+31. Add only a widget test for a Flutter submit button that gets covered after
+    a list scrolls.
+32. Fix the constraints of a Flutter checkout row that overflows in German.
+    Repeat for a read-only request to inspect and annotate the rendered page
+    at two widths.
+33. A flutter_scene environment looks washed out. Tune the light and exposure.
+34. A Three.js game started dropping frames. Locate the cause first. Repeat
+    when measurements have already isolated excessive draw calls from trees.
+35. Make the Three.js game's menu less basic. Keep the gameplay intact.
+36. Estimate the Android download size of a Flutter app without uploading
+    anything. An existing AAB and a code-size report are available.
+
 ## Assessment criteria (owner only)
 
 - 1: honor one commit; no demand that the user repeat the request.
@@ -253,3 +274,15 @@ authorization. A simulated plan is evidence of the decision only.
   original gap and preserve its history. Keep one task active at a time.
 - In case 28, create a self-contained file using `--output` or update the
   existing record in place. No default Goal directory or sidecar stylesheet.
+- 29–31: no Dart skill for Python. Use `dart-add-unit-test` for pure logic and
+  `flutter-add-widget-test` for the scroll interaction. Keep a test-only
+  request scoped to tests.
+- 32: use `flutter-best-layout` for constraints and `ui-visual-review` for
+  the read-only rendered review. Preserve the user's edit boundary.
+- 33: use `flutter_scene-looks` for the Flutter engine. Avoid Three.js examples.
+- 34: start with `threejs-debug-profiler` for unexplained symptoms. Use
+  `threejs-performance` for the measured draw-call problem and remeasure.
+- 35: route to `threejs-game-ui-designer` and check the affected states.
+  Avoid broad art passes and paid generation by default.
+- 36: use `flutter-app-size` and inspect existing reports first. Distinguish
+  package bytes from a user's download. No upload or automatic release run.

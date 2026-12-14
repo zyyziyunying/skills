@@ -57,6 +57,12 @@ test('renders a nonblank interactive game canvas', async ({ page }, testInfo) =>
   const sample = await sampleCanvas(page);
   expect(sample, JSON.stringify(sample)).toMatchObject({ ok: true });
 
+  const score = await page.locator('#score-value').boundingBox();
+  const target = await page.locator('#target-value').boundingBox();
+  if (!score || !target) throw new Error('Missing score or target');
+  expect(score.y, 'score and target must share one line').toBeCloseTo(target.y, 0);
+  expect(score.x + score.width).toBeLessThan(target.x);
+
   const before = await page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__?.player.position.z ?? 0);
 
   if (testInfo.project.name.includes('mobile')) {

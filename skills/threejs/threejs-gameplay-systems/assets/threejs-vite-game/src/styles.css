@@ -65,7 +65,7 @@ body {
   backdrop-filter: blur(10px);
 }
 
-.hud-metric span {
+.hud-metric > span {
   display: block;
   color: rgba(246, 241, 223, 0.68);
   font-size: 0.68rem;

@@ -11,12 +11,26 @@ description: 在 macOS 上用 USB 和 Gnirehtet 把 Mac 的网络共享给 Andro
 
 1. 确认 Mac 能打开公网 HTTPS 页面。用终端检查时，可运行 `curl -fsSL --max-time 10 -o /dev/null https://example.com/`。
 2. 用支持数据传输的 USB 线接一部 Android 手机。解锁手机并开启 USB 调试。ADB 与启动器一致，优先用 `~/Library/Android/sdk/platform-tools/adb`，其次用 `PATH` 中的 `adb`。运行 `adb -d get-state`，返回 `device` 后继续。
-3. 在 Finder 双击启动器，或用以下命令在 Terminal 打开。新启动转发时保持运行共享的终端窗口打开。
+3. 确认启动器和配套文件齐全后，在 Finder 双击启动器，或用以下命令检查并在 Terminal 打开。若启动器已移动，先将 `USB_SHARING_DIR` 设为它所在的目录。新启动转发时保持运行共享的终端窗口打开。
 
 手机弹出 USB 调试或 VPN 授权时，由用户在手机上确认。USB 调试授权后重新检查设备状态。
 
 ```bash
-open -a Terminal "/Users/zyyziyunying/Documents/Codex/USB 上网/USB 上网.command"
+(
+  dir="${USB_SHARING_DIR:-$HOME/Documents/Codex/USB 上网}"
+  launcher="$dir/USB 上网.command"
+  for file in "$launcher" "$dir/配套/gnirehtet"; do
+    if [ ! -f "$file" ] || [ ! -x "$file" ]; then
+      printf '缺少文件或无法执行 %s\n' "$file" >&2
+      exit 1
+    fi
+  done
+  if [ ! -f "$dir/配套/gnirehtet.apk" ]; then
+    printf '缺少文件 %s\n' "$dir/配套/gnirehtet.apk" >&2
+    exit 1
+  fi
+  open -a Terminal "$launcher"
+)
 ```
 
 ```mermaid

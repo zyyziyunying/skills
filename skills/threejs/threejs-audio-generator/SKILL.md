@@ -17,7 +17,7 @@ Resolve `<this-skill-dir>` from the actual loaded skill file. Resolve sibling sk
 
 SFX (jumps, hits, weapons, explosions, pickups, collisions, UI clicks) · music (menu and gameplay loops, boss themes, intensity layers, win/lose stingers) · ambience (wind, rain, city bed, engine hum, room tone, arena beds) · voice (announcer barks, boss lines, tutorial prompts, menu narration) · voice conversion from a scratch performance when timing and acting matter · cleanup and isolation before conversion or final use · Web Audio integration with loading, looping, manifests, volume groups, pause/resume, and gesture unlock.
 
-Audio is not cosmetic for a premium game. Build an audio matrix from the events the game actually has; do not add dialogue, weapons, music, or ambience layers just to fill categories. Respect explicit silent, procedural-audio, accessibility, and external-service constraints. A narrow sound fix does not need a new soundtrack.
+Map cues to the game events in scope and respect silent, procedural-audio and accessibility requirements. For ElevenLabs jobs, reuse authorization for the service, inputs and cost. Neither a key nor permission to generate an effect authorizes uploading a voice recording. When external work is outside scope, use local clips or synthesis as appropriate.
 
 ## API key
 

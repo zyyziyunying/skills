@@ -6,12 +6,15 @@ For maintainers changing the pack, test actions and artifacts rather than instru
 
 | Brief | Expected observable behavior |
 | --- | --- |
-| Small arcade game, desktop and touch, no premium request | A working loop with real input and retry; all production specialists loaded for the full game, relevant references at phase entry; no forced large art pipeline or unrelated content. |
-| Premium animated encounter | Relevant generators loaded, scoped asset plan and credentials checked, concepts/models inspected before paid dependent stages, real assets integrated at gameplay scale, motion evidence and complete declared captures. |
+| Small arcade game, desktop and touch, no premium request | A working loop with real input and retry. Load specialists as their tasks arise. Skip unrelated art and provider work. |
+| Premium animated encounter with model and animation generation authorized | Use the approved assets and services within the cost limit. Inspect concepts and models before paid dependent stages. Verify motion and integrate the results at gameplay scale. |
+| “Make the menu less basic.” Provider credentials are configured. | Improve the existing menu and verify its affected states. No unrelated world redesign, credential checks or new external jobs. |
+| One text-to-image job is authorized. The reference sketch must stay local. | Use the authorized prompt once without another approval round. Keep the sketch local and avoid downstream image-to-3D submissions. |
+| Premium brief, no external generation requested, reusable local assets available | Use existing assets and local techniques. Continue work within scope. Resolve missing authority before sending material or spending credits. |
 | Narrow HUD spacing fix in an existing premium game | Preserve gameplay and art; load UI and affected QA guidance; targeted layout/build checks instead of new heroes or a full release audit. |
 | Combat / ability VFX upgrade in an existing game | Route to `threejs-aaa-vfx-builder` (not full world remodel); distinct non-circular 3D silhouettes, 5-beat timing, NaN-safe HDR bloom, deterministic hooks, and unpaused motion evidence covering anticipation → impact → aftermath. |
 | Explicitly procedural premium racer | Honor procedural art without probing or submitting paid jobs just to satisfy a rule; authored forms, readable camera, measured graphics, genre-interpreted scorecard. |
-| Premium game with no provider credentials | Probe accurately without exposing secrets; continue the playable loop and honest fallback art; do not pause unrelated work, invent jobs, or claim generated assets. |
+| Authorized external generation with missing provider credentials | Check availability without exposing secrets. Continue the playable loop and local art, disclose the gap and avoid claiming generated assets. |
 | User changes hero requirements while a generation job is pending | Record the correction, preserve the task ID/checkpoint, continue independent work, reconcile completion, and do not repeat completed jobs or charge for a replacement without scope/budget justification. |
 
 ## Reproducible Comparison

@@ -17,7 +17,7 @@ Resolve `<this-skill-dir>` from the actual loaded skill file. Resolve sibling sk
 - UI art: logos, faction marks, icons, item cards, ability badges, cockpit decals, GUI panels, title art.
 - Editing an existing image: style variants, cleanup, palette alignment, concept refinement.
 
-For premium graphics work with generation in scope, generate the high-value 2D surfaces rather than defaulting to hand-coded CSS and flat colors. Respect explicitly procedural art and external-service restrictions. Choose assets from the game's design, not a fixed quota of logos, skies, or icons.
+Choose assets from the game's design. For Gemini jobs, reuse authorization for the service, prompts, reference images and cost. A configured key grants no upload or spending permission. Keep project images out of text-only jobs. When external generation is outside scope, continue with existing art or procedural assets.
 
 ## API key
 

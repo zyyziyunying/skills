@@ -1,6 +1,6 @@
 # Asset Jobs and Recovery
 
-Use this policy before treating a provider error as permission to downgrade art. User constraints come first: explicitly procedural art, no external services, or a fixed budget do not require a paid generation attempt. Choose asset roles from the design, not a universal asset quota.
+Use existing authorization for the provider, inputs and cost of each stage. For example, permission to generate a concept in Gemini alone does not cover sending that image to Tripo for a paid model. Reuse approval for a whole chain when it covers those steps. Finding a key only establishes that it is configured. Keep local-only work local, and continue with existing or procedural assets when external work is outside scope. If the requested result depends on an uncovered step, ask only about that step.
 
 ## Start Early, Inspect Between Stages
 

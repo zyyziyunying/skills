@@ -28,22 +28,24 @@ Glow does not make primitives look AAA. Build authored forms first, then materia
 
 ## Workflow
 
+For focused polish, adjust the affected surfaces and check those views. Use the broader workflow below for a scene-wide pass, with scoring when requested or making a premium claim.
+
 1. Capture or inspect active-play screenshots on the target viewports when a playable scene exists.
-2. For an existing game, score the affected views and pick the weakest surfaces. For a new game, establish art direction, camera scale, material roles, and the hero target first; do not invent a before screenshot.
+2. For an existing game, inspect the affected views and pick the weakest surfaces. For a new game, establish art direction, camera scale, material roles, and the hero target first; do not invent a before screenshot.
 3. Add the graphics architecture the game is missing: material library, procedural textures and decals, model factories, world prop kit, render pipeline, diagnostics.
-4. Choose a source per high-value surface: procedural Three.js, a `threejs-image-generator` reference or texture, a `threejs-3d-generator` model, or an image-to-3D hybrid chain. Run the credential probe when external generation is in scope.
+4. Choose a source per high-value surface: procedural Three.js, a `threejs-image-generator` reference or texture, a `threejs-3d-generator` model, or an image-to-3D hybrid chain. Run the credential probe for authorized external work.
    Inspect the concept/model before dependent generation or rigging. Finish one representative playable scene with actual assets and feedback before expanding the content kit.
 5. Upgrade every weak visible surface, not only the hero: hazards, rewards, ground and track, foreground props, background layers, telegraphs, material variation.
 6. Add lighting, `RoomEnvironment` IBL, tone mapping, and selective `HalfFloatType` HDR render polish once authored forms exist.
 7. Delegate event-driven combat, ability, spell, weapon, shield, explosion, trail, and optical impact VFX to `threejs-aaa-vfx-builder` (keep lightweight pickup/state cues within budget for small arcade games).
-8. Re-score against the calibration anchors, citing the inspector's measured metrics. Keep going until every premium category is at least 2, or name the exact blocker.
+8. For a premium pass, re-score against the calibration anchors with measured evidence. Apply the thresholds and automatic failure checks in [the scorecard](references/visual-scorecard.md) before claiming premium quality. Report any remaining gaps.
 
 ## Asset sourcing
 
-When external generation is in scope, run `threejs-game-director/scripts/probe_asset_credentials.sh` first; explicitly procedural art needs no probe. With keys set, generate the hero surfaces (player, character, creature, boss, vehicle, ship, building, weapon, signature prop, hero environment piece) and high-value 2D (skies, backgrounds, texture and trim references, decals, faction marks, icons, GUI and title art, image-to-3D inputs), unless the user restricted art to procedural or ruled out external services. Procedural Three.js handles repeated props, kits, collision proxies, VFX geometry, and instanced volume. Handle failures with `threejs-game-director/references/asset-recovery.md`; a single timeout is not evidence that generation is unavailable.
+Reuse existing art or procedural kits when they meet the brief. Reserve external generation for assets that benefit from it, such as distinctive models or texture references. Reuse authorization for the provider, shared inputs and cost. A configured key grants no upload or spending permission. For authorized external work, use `threejs-game-director/scripts/probe_asset_credentials.sh` and follow `threejs-game-director/references/asset-recovery.md` on failure. Otherwise continue locally.
 
 For animated assets inspect motion as well as silhouettes: locomotion, blend transitions, foot contacts, hit timing, and secondary motion in real gameplay. A focused independent critique may identify defects after a substantial pass; the lead remains responsible for the final score and integration.
 
 ## Report
 
-Score before and after with one line of evidence per category, the surfaces you upgraded, files changed, screenshots, renderer diagnostics against the budget table, generated asset paths and task IDs, and what is still weak. Include imported-asset diagnostics (scale, bounds, collision proxy, clips) when generated 3D was used.
+Report the surfaces changed, supporting captures and remaining weaknesses. For scored passes include before and after evidence where available and renderer diagnostics against the budget table. Include generated asset paths, task IDs and imported-model checks (scale, bounds, collision proxy, clips) when applicable.

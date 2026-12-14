@@ -9,7 +9,7 @@ Own the end-to-end game outcome: a playable loop first, then the visual and inte
 
 ## Scope
 
-The user's own words set the bar. "Make a small arcade game" is not a request for the full premium pipeline — build the good version of what was asked and stop. "Premium", "AAA", "polished", "high-fidelity", "showcase", "release-ready", or "less basic" *is* that request, and at that bar a first playable slice is not done. "Less basic" specifically means the current visual level was rejected; treat it as the premium bar.
+Match the scope and quality target separately. For “polish” or “less basic”, improve the named surfaces and verify the result. A menu polish request stays with the interface. Apply the full premium pass when the brief calls for that quality across the game. Release readiness calls for release checks and the requested art style.
 
 The user's scope, art style, constraints, and prior decisions override skill defaults. A narrow edit to a premium game remains a narrow edit. Make routine implementation calls yourself and complete authorized work before seeking a decision that only affects a later step. Ask only when a missing choice materially changes the requested result; continue independent work meanwhile. Until the requested bar is met, don't end a turn with a summary that announces the next step, an offer to continue, or a list of decisions that don't block the work; take the next step instead. End the turn when the work is done, or when only the user can unblock it.
 
@@ -42,13 +42,13 @@ Use the actual loaded skill directory as `<director-skill-dir>`. Resolve sibling
 | Asset: Audio | SFX, music, ambience, UI sounds, announcer and dialogue | `threejs-audio-generator` |
 
 **Phase-gated loading (do not dump every skill into context upfront):**
-- **Complete games / broad upgrades:** Load `threejs-gameplay-systems` first to establish the design brief and playable loop (kick off async 3D/image/audio generation early when external assets are in scope). Load `threejs-aaa-graphics-builder` at Phase 2, `threejs-aaa-vfx-builder` when combat/ability/impact/environmental VFX enter scope, `threejs-game-ui-designer` once game state is stable, `threejs-debug-profiler` on defects or bottlenecks, and `threejs-qa-release` for browser/release verification. Read each skill's reference files only when that task begins.
+- **Complete games / broad upgrades:** Load `threejs-gameplay-systems` first to establish the design brief and playable loop (start authorized 3D/image/audio jobs early). Load `threejs-aaa-graphics-builder` at Phase 2, `threejs-aaa-vfx-builder` when combat/ability/impact/environmental VFX enter scope, `threejs-game-ui-designer` once game state is stable, `threejs-debug-profiler` on defects or bottlenecks, and `threejs-qa-release` for browser/release verification. Read each skill's reference files only when that task begins.
 - **Narrow edits:** Load only the affected specialist(s) and exact reference row(s), preserving unrelated systems.
 - Record actual loaded resources when reporting skill use; a phase label is not a skill invocation.
 
 ## Continuity and early quality
 
-Start broad builds with the gameplay design brief, core-loop contract, and level plan. Define art direction, camera scale, and hero/readability targets early. Launch useful asset jobs while implementing the loop, then assess a representative playable scene with the real assets before multiplying levels, waves, or enemy variants. Inspect concepts and generated model previews before their dependent generation or rigging stages.
+Start broad builds with the gameplay design brief, core-loop contract, and level plan. Define art direction, camera scale, and hero/readability targets early. Launch authorized asset jobs while implementing the loop, then assess a representative playable scene with the real assets before multiplying levels, waves, or enemy variants. Inspect concepts and generated model previews before their dependent generation or rigging stages.
 
 For substantial tasks maintain `artifacts/game-progress.md`: current intent and constraints, decisions, completed work, pending jobs with task IDs/checkpoint paths, remaining defects, and next actions. Re-read it after an interruption. A correction updates affected work; a status question does not replace the build objective. Preserve completed assets and mark obsolete pending outputs instead of accidentally spending again.
 
@@ -62,15 +62,15 @@ Score the result with the 10-category scorecard in `threejs-aaa-graphics-builder
 
 ## Asset sourcing
 
+Choose assets to fit the brief. Use existing licensed assets and procedural work when they meet the goal. For external jobs, reuse authorization already given for the service, inputs that may leave the project and costs involved. A quality target or configured key grants no permission to submit files or spend credits. Ask only about a material gap if external work is needed, and continue local work meanwhile.
+
 ```bash
 bash <director-skill-dir>/scripts/probe_asset_credentials.sh
 ```
 
 When external generation is in scope, run it before assuming anything about keys. It sources the user's shell profile, which the agent process usually does not inherit, and prints `KEY=SET|MISSING` for all three providers. Explicitly procedural or no-external-service work does not need a credential probe.
 
-With keys set, premium hero surfaces get generated assets: player, boss, creature, vehicle, ship, weapon, signature building. Respect an explicit procedural-only style or external-generation restriction. Procedural kits handle repeated props, decals, collision proxies, and instanced volume. Premium active gameplay includes event-driven audio.
-
-Read `references/asset-recovery.md` when sourcing external assets or recovering a job; it classifies each failure and says when a local fallback is allowed. Continue independent work meanwhile.
+Prioritize authorized generation for distinctive hero assets. Procedural kits suit repeated props, decals, collision proxies and instanced volume. Use event-driven audio when the design calls for sound. Read `references/asset-recovery.md` for external generation and job recovery.
 
 ## Verification ownership
 

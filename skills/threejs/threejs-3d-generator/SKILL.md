@@ -17,7 +17,9 @@ Resolve `<this-skill-dir>` from the actual loaded skill file. Resolve sibling sk
 | `references/threejs-integration.md` | importing outputs into a browser game, GLB/FBX loading, root motion, animation wiring |
 | `references/image-generator-workflows.md` | pairing `threejs-image-generator` for concepts, textures, UI art, or image-to-3D inputs |
 
-## API key
+## Tripo scope and API key
+
+Reuse authorization for Tripo, the prompts, images or models that may be sent, and the cost of the requested stages. A key alone grants no upload or spending permission. A resume can start paid rigging or animation stages. Use `--stop-after` to stay within the approved work. If a needed stage is outside scope, preserve the checkpoint and continue local integration where possible.
 
 The script reads `--api-key` or `TRIPO_API_KEY` (optional `TRIPO_BASE_URL` for regional endpoints). Keys never go in skill files, game code, or reports.
 

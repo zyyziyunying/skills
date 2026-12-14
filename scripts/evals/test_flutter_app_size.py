@@ -11,6 +11,19 @@ GUIDE = Path(__file__).resolve().parents[2] / "skills/flutter-app-size/SKILL.md"
 
 
 class SizeCommands(unittest.TestCase):
+    def test_download_estimate_uses_split_apk_set(self):
+        commands = [shlex.split(line) for line in GUIDE.read_text().splitlines()
+                    if line.startswith("bundletool ")]
+        build, *estimates = commands
+        self.assertEqual(build[:2], ["bundletool", "build-apks"])
+        self.assertNotIn("--mode=universal", build)
+        output = next(arg.split("=", 1)[1] for arg in build if arg.startswith("--output="))
+        self.assertTrue(output.endswith(".apks"))
+        self.assertTrue(estimates)
+        for command in estimates:
+            self.assertEqual(command[:3], ["bundletool", "get-size", "total"])
+            self.assertIn(f"--apks={output}", command)
+
     def test_build_examples(self):
         android_reports = set()
         blocks = re.findall(r"^```bash\n(.*?)^```", GUIDE.read_text(encoding="utf-8"), re.M | re.S)

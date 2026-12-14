@@ -69,8 +69,25 @@ Then use Xcode distribution/export to select all compatible device variants, str
 For Android, distinguish local artifacts from user-facing estimates:
 
 - Local APK/AAB sizes and `--analyze-size` reports are useful for breakdowns, regressions, and relative comparisons.
-- Accurate download and install estimates require Play Console app size reporting or a user-provided Play Console report. Use authorized read-only reporting access or a provided report; measurement alone does not authorize uploading binaries or changing store settings.
-- When Play Console data is unavailable, report the local artifact size and code-size findings clearly as local evidence, not as the expected end-user download size.
+- For Play-reported download and installed sizes, use authorized read-only
+  Play Console access or a supplied report. Measurement alone grants no upload
+  or store mutation permission.
+- For a local compressed download estimate, reuse a matching split APK set
+  (`.apks`) when available. Otherwise use the distribution AAB and an installed
+  [bundletool](https://developer.android.com/tools/bundletool) with a fresh output path
+  if local generation is in scope. Avoid universal mode. Use a device spec only
+  when estimating for that configuration.
+
+```bash
+bundletool build-apks --bundle=app.aab --output=estimate.apks
+bundletool get-size total --apks=estimate.apks
+bundletool get-size total --apks=estimate.apks --device-spec=device.json
+```
+
+Report the local download estimate or range with the device assumptions,
+module selection and tool version. Keep it separate from installed size and
+Play-reported data. If the tool or inputs are unavailable, label local package
+bytes and code-size findings explicitly and leave download size unverified.
 
 ## Reduction Playbook
 

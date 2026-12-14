@@ -108,6 +108,58 @@ grep -Fq 'Refusing to replace non-symlink Codex skill' \
 [ -L "$conflict_codex/$stale_skill" ] || \
   fail 'late conflict partially removed a stale Codex link'
 
+run_fixture_linker() {
+  SKILL_LINK_SOURCE_DIR="$fixture_source" \
+    LOCAL_SKILL_ROOT="$conflict_local" \
+    CODEX_SKILL_ROOT="$conflict_codex" \
+    "$link_script" "$@" >"$test_root/takeover.out" 2>&1
+}
+
+if run_fixture_linker --take-over "$first_skill" --take-over "$last_skill"; then
+  fail 'takeover allowed replacing a directory'
+fi
+[ -d "$conflict_codex/$last_skill" ] || fail 'takeover removed a real directory'
+rmdir "$conflict_codex/$last_skill"
+mkdir "$test_root/original-local-target"
+ln -s ../missing-external "$conflict_codex/$last_skill"
+if run_fixture_linker; then
+  fail 'accepted unmanaged same-name links without explicit takeover'
+fi
+for conflict in "$conflict_local/$first_skill" "$conflict_codex/$first_skill" "$conflict_codex/$last_skill"; do
+  grep -Fq "$conflict" "$test_root/takeover.out" || fail "missing conflict: $conflict"
+done
+if run_fixture_linker --take-over "$first_skill"; then
+  fail 'one takeover allowed an unrelated second conflict'
+fi
+[ "$(readlink "$conflict_local/$first_skill")" = "$test_root/original-local-target" ] &&
+  [ "$(readlink "$conflict_codex/$first_skill")" = "$test_root/original-codex-target" ] &&
+  [ "$(readlink "$conflict_codex/$last_skill")" = ../missing-external ] &&
+  [ -L "$conflict_local/$stale_skill" ] && [ -L "$conflict_codex/$stale_skill" ] ||
+    fail 'partial takeover changed links before all conflicts were resolved'
+run_fixture_linker --take-over "$first_skill" --take-over "$last_skill" ||
+  fail 'explicit takeover of both names was rejected'
+for name in "$first_skill" "$last_skill"; do
+  [ "$(readlink "$conflict_local/$name")" = "$fixture_source/$name" ] &&
+    [ "$(readlink "$conflict_codex/$name")" = "$conflict_local/$name" ] ||
+      fail 'explicit takeover did not link the requested name'
+done
+[ -d "$test_root/original-local-target" ] || fail 'takeover touched the external target'
+
+if run_fixture_linker --take-over || run_fixture_linker --force ||
+  run_fixture_linker --take-over unknown || run_fixture_linker --take-over "../$first_skill"; then
+  fail 'invalid takeover arguments were accepted'
+fi
+
+conflict_local="$test_root/managed-local"
+conflict_codex="$test_root/managed-codex"
+mkdir "$conflict_local" "$conflict_codex"
+ln -s "../fixture-source/$first_skill" "$conflict_local/$first_skill"
+ln -s "../managed-local/$first_skill" "$conflict_codex/$first_skill"
+ln -s "../fixture-source/$last_skill" "$conflict_codex/$last_skill"
+run_fixture_linker || fail 'relative managed links or a direct Codex link were rejected'
+[ "$(readlink "$conflict_codex/$last_skill")" = "$conflict_local/$last_skill" ] ||
+  fail 'direct Codex link was not migrated to two hops'
+
 stale_local="$test_root/stale-local"
 stale_codex="$test_root/stale-codex"
 mkdir -p "$stale_local" "$stale_codex"
@@ -207,6 +259,9 @@ printf 'PASS: rejected aliased same roots before link mutation\n'
 printf 'PASS: canonicalized configured root aliases during stale-link cleanup\n'
 printf 'PASS: canonicalized relative roots before creating second-hop links\n'
 printf 'PASS: rejected a late conflict before any link mutation\n'
+printf 'PASS: preserved same-name external links until explicit per-name takeover\n'
+printf 'PASS: rejected invalid takeover arguments and non-symlink replacement\n'
+printf 'PASS: recognized relative and direct managed links\n'
 printf 'PASS: removed links to a source directory without SKILL.md\n'
 printf 'PASS: preserved valid and dangling unmanaged skill links\n'
 printf 'PASS: preserved aliases to current managed skills\n'

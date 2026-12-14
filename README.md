@@ -101,6 +101,16 @@ Edit skills directly in the installable tree. Refresh the links in
 ./scripts/link-local-skills.sh
 ```
 
+If a same-name link points outside the managed installation, the script lists
+the conflicts before changing links. Inspect both roots first. To replace
+links for a specific top-level skill or group, run the following command
+with its name. Repeat the option for each additional name you intend to take
+over. Regular files and directories remain protected.
+
+```bash
+./scripts/link-local-skills.sh --take-over flutter_scene
+```
+
 Use `./skills` as the local CLI source to scope discovery to the installable
 tree. Add `--full-depth` to discover skills inside groups.
 

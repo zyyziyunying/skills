@@ -13,17 +13,6 @@ fi
 
 skill_source_dir="$(cd -P -- "$skill_source_dir" && pwd -P)"
 
-mkdir -p "$local_root"
-mkdir -p "$codex_root"
-
-local_root="$(cd -P -- "$local_root" && pwd -P)"
-codex_root="$(cd -P -- "$codex_root" && pwd -P)"
-
-if [ "$local_root" = "$codex_root" ]; then
-  printf 'Skill roots must resolve to different directories: %s\n' "$local_root" >&2
-  exit 1
-fi
-
 desired_names=()
 desired_dirs=()
 count=0
@@ -42,6 +31,7 @@ for skill_dir in "$skill_source_dir"/*; do
   desired_dirs+=("$skill_dir")
   count=$((count + skill_count))
 done
+desired_count="${#desired_names[@]}"
 
 is_desired_skill() {
   local candidate="$1"
@@ -55,6 +45,25 @@ is_desired_skill() {
   done
   return 1
 }
+
+takeovers=()
+while [ "$#" -gt 0 ]; do
+  if [ "$1" != --take-over ] || [ "$#" -lt 2 ] || ! is_desired_skill "$2"; then
+    printf 'Usage: %s [--take-over <top-level skill or group name>] ...\n' "$0" >&2
+    exit 2
+  fi
+  takeovers+=("$2")
+  shift 2
+done
+
+mkdir -p "$local_root" "$codex_root"
+local_root="$(cd -P -- "$local_root" && pwd -P)"
+codex_root="$(cd -P -- "$codex_root" && pwd -P)"
+
+if [ "$local_root" = "$codex_root" ]; then
+  printf 'Skill roots must resolve to different directories: %s\n' "$local_root" >&2
+  exit 1
+fi
 
 resolved_link_target() {
   local link_path="$1"
@@ -88,23 +97,36 @@ is_stale_repo_managed_local_link() {
   ! is_desired_skill "$target_skill_name"
 }
 
-# Validate every desired destination before removing or replacing any link.
-desired_count="${#desired_names[@]}"
+check_destination() {
+  local kind="$1" link_path="$2" name="$3" target i
+  if [ ! -L "$link_path" ]; then
+    if [ -e "$link_path" ]; then
+      printf 'Refusing to replace non-symlink %s skill: %s\n' "$kind" "$link_path" >&2
+      return 1
+    fi
+    return 0
+  fi
+
+  target="$(resolved_link_target "$link_path")" || return 1
+  # Accept the original direct Codex layout and the current two-hop layout.
+  if [ "$target" = "$skill_source_dir/$name" ]; then return 0; fi
+  if [ "$kind" = Codex ] && [ "$target" = "$local_root/$name" ]; then return 0; fi
+  for ((i = 0; i < ${#takeovers[@]}; i++)); do
+    if [ "${takeovers[$i]}" = "$name" ]; then return 0; fi
+  done
+  printf 'Unmanaged symlink: %s -> %s (to replace, use --take-over %s)\n' \
+    "$link_path" "$target" "$name" >&2
+  return 1
+}
+
+# List all conflicts before removing or replacing any link.
+conflicts=0
 for ((index = 0; index < desired_count; index++)); do
   skill_name="${desired_names[$index]}"
-  local_link="$local_root/$skill_name"
-  codex_link="$codex_root/$skill_name"
-
-  if [ -e "$local_link" ] && [ ! -L "$local_link" ]; then
-    printf 'Refusing to replace non-symlink local skill: %s\n' "$local_link" >&2
-    exit 1
-  fi
-
-  if [ -e "$codex_link" ] && [ ! -L "$codex_link" ]; then
-    printf 'Refusing to replace non-symlink Codex skill: %s\n' "$codex_link" >&2
-    exit 1
-  fi
+  check_destination local "$local_root/$skill_name" "$skill_name" || conflicts=1
+  check_destination Codex "$codex_root/$skill_name" "$skill_name" || conflicts=1
 done
+if [ "$conflicts" -ne 0 ]; then exit 1; fi
 
 stale_local_links=()
 for link_path in "$local_root"/*; do

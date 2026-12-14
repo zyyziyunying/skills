@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -96,15 +96,46 @@ export function settleWait(wait, state) {
   return wait ?? (state ? 0 : 750);
 }
 
-export function readManifestCaptures(manifest) {
+// Resolve the existing prefix even if this run's output directory is new.
+// A dangling symlink must fail resolution rather than hide a pending alias.
+function capturePathKeys(file) {
+  let prefix = file;
+  const suffix = [];
+  while (!lstatSync(prefix, { throwIfNoEntry: false })) {
+    suffix.unshift(path.basename(prefix));
+    const parent = path.dirname(prefix);
+    if (prefix === parent) throw new Error(`cannot resolve capture path: ${file}`);
+    prefix = parent;
+  }
+  const resolved = path.resolve(realpathSync.native(prefix), ...suffix);
+  const foldCase = process.platform === 'darwin' || process.platform === 'win32';
+  const keys = [foldCase ? resolved.normalize('NFC').toLowerCase() : resolved];
+  if (!suffix.length) {
+    const { dev, ino } = statSync(file, { bigint: true });
+    keys.push(`inode:${dev}:${ino}`);
+  }
+  return keys;
+}
+
+export function readManifestCaptures(manifest, manifestPath = null) {
   if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
     throw new Error('manifest must be a JSON object');
   }
+  if (manifest.version !== 1) throw new Error('manifest version must be 1');
   if (typeof manifest.runId !== 'string' || !manifest.runId.trim()) throw new Error('manifest requires a runId');
   validateIdentifier(manifest.runId, 'manifest runId');
   if (!Array.isArray(manifest.captures) || manifest.captures.length === 0) {
     throw new Error('manifest requires a nonempty captures list');
   }
+  const { artifacts = [] } = manifest;
+  if (!Array.isArray(artifacts) || artifacts.some(file => typeof file !== 'string' || !file.trim())) {
+    throw new Error('manifest artifacts must be a list of nonempty paths');
+  }
+  const reserved = new Map();
+  for (const file of manifestPath ? [manifestPath, ...artifacts] : artifacts) {
+    for (const key of capturePathKeys(file)) reserved.set(key, file);
+  }
+  const seen = new Set();
   return manifest.captures.map((capture, index) => {
     if (!capture || typeof capture !== 'object') throw new Error(`capture ${index} must be an object`);
     const { mode, state, report } = capture;
@@ -114,8 +145,17 @@ export function readManifestCaptures(manifest) {
     if (typeof report !== 'string' || !report.endsWith('.json')) {
       throw new Error(`capture ${index} report must be a .json path`);
     }
-    return { mobile: mode === 'mobile', state, runId: manifest.runId, reportPath: report,
-      screenshotPath: report.replace(/\.json$/, '.png') };
+    const pair = JSON.stringify([mode, state]);
+    if (seen.has(pair)) throw new Error(`duplicate capture ${pair}`);
+    seen.add(pair);
+    const screenshotPath = report.replace(/\.json$/, '.png');
+    for (const file of [report, screenshotPath]) {
+      for (const key of capturePathKeys(file)) {
+        if (reserved.has(key)) throw new Error(`capture path conflict: ${file} and ${reserved.get(key)}`);
+        reserved.set(key, file);
+      }
+    }
+    return { mobile: mode === 'mobile', state, runId: manifest.runId, reportPath: report, screenshotPath };
   });
 }
 
@@ -584,7 +624,7 @@ async function main() {
   }
   const mode = args.mobile ? 'mobile' : 'desktop';
   const captures = args.manifest
-    ? readManifestCaptures(JSON.parse(await readFile(args.manifest, 'utf8')))
+    ? readManifestCaptures(JSON.parse(await readFile(args.manifest, 'utf8')), args.manifest)
     : [{ mobile: args.mobile, state: args.state, runId: args.runId,
       reportPath: path.join(args.out, `${args.state ? `${mode}-${args.state}` : mode}.json`) }];
 

@@ -28,7 +28,9 @@ Write `artifacts/evidence.json` in the game project:
 }
 ```
 
-`captures` must be nonempty, with distinct viewport/state pairs and report paths. `mode` is `desktop` or `mobile`. `state` is an exact hook state or explicitly `null` for an uncontrolled current-view capture; null does not prove active play or a boss encounter. `artifacts` is optional: declare only files this change actually requires. All relative paths resolve from the game project, not the manifest directory. Absolute paths and spaces are supported; project-relative paths are more portable.
+Use version 1 and at least one capture. Give each viewport/state pair its own `.json` report. The adjacent `.png` path is reserved for the screenshot. Both paths must be distinct from the manifest, other captures and any additional files in `artifacts`. The inspector checks for conflicts before opening a browser. Relative paths start at the game project root. Absolute paths and spaces are supported.
+
+`mode` is `desktop` or `mobile`. Use the exact hook state or explicitly set `state` to `null` for an uncontrolled current view. A current view alone cannot prove active play or a boss encounter. Include only required additional files in the optional `artifacts` list.
 
 ## Capture and Check
 

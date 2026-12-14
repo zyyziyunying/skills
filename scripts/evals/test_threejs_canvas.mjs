@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { link, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
-import { sampleCanvasPixels } from '../../skills/threejs/threejs-qa-release/scripts/inspect-threejs-canvas.mjs';
+import { readManifestCaptures, sampleCanvasPixels } from '../../skills/threejs/threejs-qa-release/scripts/inspect-threejs-canvas.mjs';
 
 const root = new URL('../../skills/threejs/', import.meta.url);
 
@@ -46,4 +48,60 @@ test('a low-contrast image with four color buckets can pass', () => {
   const result = sample((x, y) => [x < 32 ? 30 : 35, y < 32 ? 30 : 35, 30, 255]);
   assert.equal(result.ok, true);
   assert.equal(result.variance, 5);
+});
+
+const desktop = { mode: 'desktop', state: null, report: 'evidence/desktop.json' };
+const mobile = { mode: 'mobile', state: null, report: 'evidence/mobile.json' };
+const manifest = { version: 1, runId: 'run-1', captures: [desktop, mobile] };
+
+test('distinct viewports and named states produce distinct paths', () => {
+  const named = { ...desktop, state: 'null', report: 'evidence/other view.json' };
+  const captures = readManifestCaptures({ ...manifest, captures: [desktop, mobile, named] });
+  assert.deepEqual(captures.map(c => c.screenshotPath),
+    ['evidence/desktop.png', 'evidence/mobile.png', 'evidence/other view.png']);
+});
+
+test('manifest requires version 1 and distinct viewport/state pairs', () => {
+  for (const version of [undefined, '1', 2]) {
+    assert.throws(() => readManifestCaptures({ ...manifest, version }), /version/);
+  }
+  const duplicate = { ...mobile, mode: 'desktop' };
+  assert.throws(() => readManifestCaptures({ ...manifest, captures: [desktop, duplicate] }), /duplicate capture/);
+});
+
+test('manifest cannot reuse outputs, overwrite itself, or destroy an artifact', () => {
+  const alias = { ...mobile, report: path.resolve('evidence') + '/./desktop.json' };
+  assert.throws(() => readManifestCaptures({ ...manifest, captures: [desktop, alias] }), /conflict/);
+  assert.throws(() => readManifestCaptures(manifest, './evidence/desktop.json'), /conflict/);
+  for (const artifact of ['evidence/desktop.json', 'evidence/sub/../mobile.png']) {
+    assert.throws(() => readManifestCaptures({ ...manifest, artifacts: [artifact] }), /conflict/);
+  }
+  for (const artifacts of [null, 'file.png', [' ']]) {
+    assert.throws(() => readManifestCaptures({ ...manifest, artifacts }), /artifacts/);
+  }
+});
+
+test('manifest resolves existing symlinks before comparing new and existing paths', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'capture-manifest-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await symlink(dir, path.join(dir, 'alias'), 'junction');
+  const report = path.join(dir, 'future', 'view.json');
+  const alias = path.join(dir, 'alias', 'future', 'view.json');
+  const captures = [{ ...desktop, report }, { ...mobile, report: alias }];
+  assert.throws(() => readManifestCaptures({ ...manifest, captures }), /conflict/);
+  const image = path.join(dir, 'saved.png');
+  await writeFile(image, 'original');
+  await symlink(image, path.join(dir, 'view.png'));
+  const one = [{ ...desktop, report: path.join(dir, 'view.json') }];
+  assert.throws(() => readManifestCaptures({ ...manifest, captures: one, artifacts: [image] }), /conflict/);
+  await link(image, one[0].report);
+  assert.throws(() => readManifestCaptures({ ...manifest, captures: one }, image), /conflict/);
+  assert.equal(await readFile(image, 'utf8'), 'original');
+});
+
+test('case-only output aliases are rejected on macOS and Windows', {
+  skip: !['darwin', 'win32'].includes(process.platform),
+}, () => {
+  const alias = { ...mobile, report: 'evidence/DESKTOP.json' };
+  assert.throws(() => readManifestCaptures({ ...manifest, captures: [desktop, alias] }), /conflict/);
 });

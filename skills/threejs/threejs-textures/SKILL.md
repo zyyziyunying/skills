@@ -201,8 +201,8 @@ const decoder = new VideoDecoder({
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 
 const ktx2Loader = new KTX2Loader();
-// No setTranscoderPath call: the transcoder loads from the three package.
-// Set one only when self-hosting the decoders, pinned to this release.
+// r186 uses the package default. In the r184 scaffold serve matching Basis
+// files and call ktx2Loader.setTranscoderPath(basisBaseURL) before loading.
 ktx2Loader.detectSupport(renderer); // required before loading; works with both renderers
 
 const compressedMap = await ktx2Loader.loadAsync("diffuse.ktx2");
@@ -482,7 +482,7 @@ mesh.visible = true;
 - `scene.environment = pmrem.fromEquirectangular(hdr).texture` → `hdr.mapping = THREE.EquirectangularReflectionMapping; scene.environment = hdr;`: the renderer prefilters an equirectangular environment itself, so manual PMREM of a loaded file adds nothing.
 - `scene.background = hdr` → `hdr.mapping = THREE.EquirectangularReflectionMapping; scene.background = hdr;`: without `mapping`, an equirectangular texture draws as a flat screen-space quad instead of a surround.
 - `ktx2Loader.detectSupportAsync(renderer)` → `await renderer.init(); ktx2Loader.detectSupport(renderer);`: the async variant was deprecated in r181, and support detection needs the initialized device.
-- `ktx2Loader.setTranscoderPath("libs/basis/")` → `const ktx2Loader = new KTX2Loader(); ktx2Loader.detectSupport(renderer);`: the transcoder loads from the package, so a path is only needed when self-hosting, pinned to three@0.186.0.
+- Keep the transcoder matched to the locked Three.js release. Verify its JS and WASM URLs when self-hosting, including the r184 scaffold.
 - `new THREE.WebGLMultipleRenderTargets(width, height, 2)` → `new THREE.WebGLRenderTarget(width, height, { count: 2 })`: removed in r162; the attachments are `renderTarget.textures[0..count-1]`.
 - `new THREE.WebGLCubeRenderTarget(256)` → `new THREE.CubeRenderTarget(256)`: under WebGPURenderer use `CubeRenderTarget` imported from `three/webgpu`; `WebGLCubeRenderTarget` is WebGL-only.
 - `loader.load(url, onLoad, onProgress, onError)` → `manager.onProgress = (url, loaded, total) => console.log(url, loaded, total)`: TextureLoader's `onProgress` parameter is unsupported and never fires.

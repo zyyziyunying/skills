@@ -55,6 +55,8 @@ Gameplay code emits typed gameplay events (cast, impact, pickup, boost, hit, fai
 
 ## Stack
 
+Use the project's lockfile for Three.js and its addons. The scaffold locks r184. When adapting r186 examples, check the installed loader and shader APIs and test against the deployed asset paths.
+
 TypeScript, Vite, Three.js modules, `three/addons/...` for official controls, loaders, and post-processing. `lil-gui` for live-tuned constants. Web Audio for runtime playback. Physics engine choice, timestep, and collider strategy follow `references/physics-engine-selection.md` — Rapier by default when the game needs real simulation.
 
 ## What goes wrong

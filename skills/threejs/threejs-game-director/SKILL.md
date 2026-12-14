@@ -25,6 +25,8 @@ Report what you ran and what you saw. If you couldn't run something, say that in
 
 ## Sibling skills
 
+Check the game's locked `three` version before using an API example. The starter uses r184 and the API guides target r186. Verify version-sensitive imports, decoder paths and shader chunks against the installed package. Keep the project's version unless an upgrade is in scope.
+
 Use the actual loaded skill directory as `<director-skill-dir>`. Resolve siblings through `../<skill>/SKILL.md` there. If absent, use the runner's discovered skill path, then a matching repo `skills/` directory or the active runner's install location (`~/.agents/skills` for Codex, `~/.claude/skills` for Claude Code, `~/.gemini/config/skills` for Antigravity, legacy `~/.codex/skills` last). Resolve references relative to the selected skill; avoid mixing installed versions.
 
 | Phase | Owns | Skill |

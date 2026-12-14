@@ -5,7 +5,7 @@ description: "Shrinking glTF assets for three.js with gltf-transform: inspect, v
 
 # Three.js Asset Pipeline
 
-Targets three.js r186. Examples use WebGLRenderer; the WebGPU and TSL section uses WebGPURenderer.
+Examples target Three.js r186. Check the locked version before copying loader code. For the r184 game scaffold, apply the [decoder path setup](#loader-setup-for-each-output) even in the quick start.
 
 ## Quick Start
 
@@ -39,7 +39,7 @@ camera.position.set(2, 1.5, 3);
 camera.lookAt(0, 0, 0);
 
 const gltf = await new GLTFLoader()
-  .setDRACOLoader(new DRACOLoader()) // the Draco WASM decoder loads from the three package
+  .setDRACOLoader(new DRACOLoader()) // r186 package default
   .loadAsync("model.opt.glb");
 scene.add(gltf.scene);
 
@@ -143,7 +143,7 @@ npx @gltf-transform/cli prune model.glb model.opt.glb
 
 ## Loader Setup for Each Output
 
-The pipeline choice decides the loader wiring. The Draco decoder and the Basis transcoder load from the three package by default — call `setDecoderPath` or `setTranscoderPath` only when you host those files yourself, and then pin the path to the three release you ship. Create one KTX2Loader for the app and share it between GLTFLoaders: each active instance loads its own transcoder and workers, and three.js warns when several are active.
+Match decoder files to the installed Three.js release. The r186 examples use package defaults. In r184 the path defaults are empty. Serve the matching Draco and Basis files and configure `draco.setDecoderPath(dracoBaseURL)` and `ktx2.setTranscoderPath(basisBaseURL)` with the actual public directories including the trailing slash. Verify the JS and WASM requests on the deployed base path. Share one KTX2Loader across models to avoid duplicate workers.
 
 ```javascript
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -227,7 +227,7 @@ scene.add(gltf.scene);
 - `new GLTFLoader().loadAsync("meshopt.glb")` → `new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("meshopt.glb")`: an EXT_meshopt_compression file throws "setMeshoptDecoder must be called before loading compressed files".
 - `new GLTFLoader().loadAsync("ktx2.glb")` → `new GLTFLoader().setKTX2Loader(new KTX2Loader().detectSupport(renderer)).loadAsync("ktx2.glb")`: a KHR_texture_basisu file throws "setKTX2Loader must be called before loading KTX2 textures".
 - `setKTX2Loader(new KTX2Loader())` → `setKTX2Loader(new KTX2Loader().detectSupport(renderer))`: a KTX2Loader that never ran detectSupport throws "Missing initialization with `.detectSupport( renderer )`".
-- `dracoLoader.setDecoderPath(cdnPathFromAnotherRelease)` → `new GLTFLoader().setDRACOLoader(new DRACOLoader())`: the Draco decoder loads from the three package by default, and a path pinned to a different release mismatches the loader.
+- A decoder URL for another release can mismatch the loader. Check the installed version and the [loader setup](#loader-setup-for-each-output).
 - `dracoLoader.setDecoderConfig({ type: "js" })` → `new DRACOLoader()`: setDecoderConfig is deprecated in r185; without it DRACOLoader uses the WASM decoder wherever WebAssembly exists.
 - `ktx2Loader.detectSupportAsync(renderer)` → `await renderer.init(); ktx2Loader.detectSupport(renderer);`: detectSupportAsync is deprecated in r181; call detectSupport once the renderer is initialized.
 - `npx @gltf-transform/cli dequantize model.glb out.glb` → `npx @gltf-transform/cli quantize model.glb out.glb`: GLTFLoader reads KHR_mesh_quantization attributes with no runtime setup, so dequantize only when your own code needs float vertex data in model units: quantized attributes hold normalized integers, and quantized positions are scaled back by their node's transform.

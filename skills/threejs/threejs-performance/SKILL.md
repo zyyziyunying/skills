@@ -192,6 +192,7 @@ scene.add(lod);
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 
 const ktx2Loader = new KTX2Loader().detectSupport(renderer);
+// On r184, setTranscoderPath() must point to the served Basis files if they are outside the page directory.
 const map = await ktx2Loader.loadAsync("color.ktx2"); // a CompressedTexture for a Basis Universal file
 map.colorSpace = THREE.SRGBColorSpace; // KTX2Loader already sets it from the file's transfer function; this line only matters for a color file tagged linear
 mesh.material.map = map;

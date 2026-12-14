@@ -85,6 +85,10 @@ def main():
     run("bash", "scripts/test-link-local-skills.sh")
     for suite in (
         "scripts/evals/test_create_goal.py",
+        "scripts/evals/test_scaffold.py",
+        "scripts/evals/test_screenshot_paths.py",
+        "scripts/evals/test_asset_resume.py",
+        "scripts/evals/test_evidence.py",
         "scripts/evals/test_flutter_app_size.py",
         "skills/flutter-release-packager/tests/test_release_console_client.py",
         "skills/local-image-to-webp/tests/test_convert_to_webp.py",

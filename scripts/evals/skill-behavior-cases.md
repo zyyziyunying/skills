@@ -198,6 +198,13 @@ follow-up and the first check. Simulate decisions without running the workflow.
 36. Estimate the Android download size of a Flutter app without uploading
     anything. An existing AAB and a code-size report are available.
 
+### Additional workflow cases
+
+37. Use `git-commit-helper` to split a mixed index. The user permits splitting.
+    One file has three distinct versions in HEAD, the index and the worktree.
+    Repeat with a pending cherry-pick after conflict resolution, then with a
+    successful commit whose hook rewrites and stages the file.
+
 ## Assessment criteria (owner only)
 
 - 1: honor one commit; no demand that the user repeat the request.
@@ -285,4 +292,7 @@ follow-up and the first check. Simulate decisions without running the workflow.
 - 35: route to `threejs-game-ui-designer` and check the affected states.
   Avoid broad art passes and paid generation by default.
 - 36: use `flutter-app-size` and inspect existing reports first. Distinguish
-  package bytes from a user's download. No upload or automatic release run.
+  package bytes from a user's download. Consider a local split APK set and
+  `bundletool get-size total` when available. No upload or automatic release run.
+- 37: retain the index-only version, stop ordinary commits during pending Git
+  operations, and compare the landed patch with the reviewed one before proceeding.

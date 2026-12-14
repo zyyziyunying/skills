@@ -37,22 +37,22 @@ Resolve these from project files and existing artifacts first. Ask only for a mi
 
 Use release-mode measurements only. Debug builds and `flutter run` artifacts are not representative.
 
-1. Capture the starting state: branch/commit, Flutter version if easy to get, target platform, build command, artifact path, and any known size target.
-2. Generate a size analysis report with the matching command:
+1. Record the revision, project-selected Flutter SDK, target, flavor, entrypoint, build flags, artifact path, and size goal. Save baseline sizes and reports before another build can replace them.
+2. For code-size attribution, choose the matching command below using the project's SDK and build settings. Android APK and AAB analysis requires one ABI. Choose a representative supported ABI and keep it fixed across comparisons. These examples use ARM64.
 
 ```bash
-flutter build apk --analyze-size
-flutter build appbundle --analyze-size
+flutter build apk --release --analyze-size --target-platform=android-arm64
+flutter build appbundle --release --analyze-size --target-platform=android-arm64
 flutter build ios --analyze-size
 flutter build linux --analyze-size
 flutter build macos --analyze-size
 flutter build windows --analyze-size
 ```
 
-3. Locate the generated `*-code-size-analysis_*.json` file under `build/`.
-4. Open DevTools with `dart devtools`, then use the App Size Tool to inspect the JSON report.
+3. Use the final JSON path printed in the build summary. Flutter 3.47.8 writes it under `~/.flutter-devtools/` by default. The snapshot and trace files in the build directory are intermediate inputs.
+4. Open the report using the printed DevTools command or load the JSON in the DevTools App Size Tool.
 5. Prefer concrete findings from the treemap, dominator tree, package/library grouping, and diff view over broad guesses.
-6. After each optimization, regenerate the same report with the same target and compare it with the baseline in the DevTools diff view.
+6. For release artifact size, measure the actual distribution build with its intended ABI set and release flags separately. A single-ABI attribution report cannot establish the size of a multi-ABI release.
 
 ## iOS Size Estimates
 
@@ -76,19 +76,13 @@ For Android, distinguish local artifacts from user-facing estimates:
 
 Choose reductions based on report evidence:
 
-- Split debug info and obfuscate release builds when acceptable for the project:
+- When the project permits it, split debug info and optionally obfuscate the distribution build. Flutter requires `--split-debug-info` for `--obfuscate`. Omit both from the attribution run because `--analyze-size` rejects `--split-debug-info`. For an obfuscated AAB, set a unique `BUILD_ID` for the symbol archive or use the project's existing archive path.
 
 ```bash
-flutter build appbundle --obfuscate --split-debug-info=release-symbols/appbundle/<build-id>/
+flutter build appbundle --release --obfuscate --split-debug-info="release-symbols/appbundle/${BUILD_ID:?Set a unique BUILD_ID}"
 ```
 
 - Preserve the `--split-debug-info` output so crash symbolication remains possible. Prefer a project-approved archive path or CI artifact path; avoid leaving the only copy under `build/` unless the pipeline immediately archives it. Report the saved symbol path in the final evidence.
-- When comparing obfuscation or split-debug-info changes, generate a matching optimized size report with the same target/flavor plus the changed flags:
-
-```bash
-flutter build appbundle --analyze-size --obfuscate --split-debug-info=release-symbols/appbundle/<build-id>/
-```
-
 - Compress or replace large image/audio/video assets only after checking where they are used and whether quality constraints exist.
 - Remove unused assets, fonts, generated files, packages, and platform plugins only after verifying no route, flavor, localization, or dynamic lookup depends on them.
 - For direct Android APK distribution, consider ABI splits such as `flutter build apk --split-per-abi` when that matches the release channel. Do not equate a universal APK or AAB upload size with end-user download size.
@@ -100,10 +94,10 @@ flutter build appbundle --analyze-size --obfuscate --split-debug-info=release-sy
 
 After changes:
 
-1. Re-run a matching release-size measurement command: keep the same target, flavor, entrypoint, and environment, then add only the optimization flags or changes being compared.
-2. Compare baseline and new JSON reports in the DevTools App Size Tool diff view.
+1. Repeat the relevant measurement with the same SDK, target, ABI set, flavor, entrypoint, and environment. Vary only the change under test.
+2. Compare matching attribution reports in the DevTools diff view. For split debug info or obfuscation, compare the actual release artifact byte counts before and after the flag change.
 3. Run the project-approved static checks and targeted tests for touched code.
-4. Report artifact paths, JSON report paths, before/after sizes, major contributors, changed files, and any residual uncertainty.
+4. Report artifact paths, JSON report paths when available, before/after sizes, major contributors, changed files, and any residual uncertainty.
 
 If the size did not improve, stop and re-check the report before applying unrelated optimizations.
 

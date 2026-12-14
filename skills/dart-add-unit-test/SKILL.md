@@ -6,6 +6,9 @@ description: "Write unit and regression tests for Dart logic in Dart or Flutter 
 
 ## Scope and Command Boundary
 
+- For read-only requests, return a test design or findings without editing.
+  For tests-only work, limit edits to authorized test paths. Keep a justified
+  failing regression and report the implementation defect and failing command.
 - Mirror the target library under `test/` and end filenames with
   `_test.dart`. Put integration tests in `integration_test/`.
 - Use `package:test/test.dart` for Dart; Flutter tests may use
@@ -44,7 +47,8 @@ acceptance evidence when an active workflow needs independent verification.
 4. Run the narrowest suitable test command.
 5. Classify a failure before editing: implementation failure, assertion/source
    conflict, specification ambiguity, or invalid environment/fixture.
-6. Fix implementation when it violates the contract. Change an assertion only
+6. Fix a contract violation in production code only when that edit is in scope.
+   Change an assertion only
    when an authoritative source proves it wrong; otherwise surface the product
    question.
 7. Re-run the targeted suite and report its result, the governing fact source,

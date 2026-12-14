@@ -7,8 +7,11 @@ description: "Write Flutter widget tests with WidgetTester to verify rendering, 
 ## Scope and Setup
 
 - Place tests under `test/` and name them `*_test.dart`.
-- Use the package's existing `flutter_test` setup. If it is absent, add the
-  dependency before authoring tests.
+- For read-only requests, return a test design or findings without editing.
+  For tests-only work, limit edits to authorized test paths. Keep a justified
+  failing regression and report the implementation defect and failing command.
+- Use the package's existing `flutter_test` setup. If absent, add the dependency
+  only when dependency edits are in scope. Otherwise report the missing prerequisite.
 
 ## Command Boundary
 
@@ -49,7 +52,8 @@ acceptance evidence when an active workflow needs independent validation.
 6. Run the narrowest relevant `flutter test test/...` command.
 7. Classify a failure before editing: implementation failure, assertion/source
    conflict, specification ambiguity, or invalid harness/fixture.
-8. Fix the responsible layer; change an assertion only when an authoritative
+8. Fix the responsible layer within the authorized edit scope.
+   Change an assertion only when an authoritative
    source proves it is wrong. If the expected behavior remains ambiguous, stop
    and raise the product or specification question; do not guess or weaken the
    assertion. Otherwise re-run and report the command, outcome, and any unproven

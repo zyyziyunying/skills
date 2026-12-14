@@ -136,6 +136,21 @@ def validate_contract(contract: dict[str, Any]) -> None:
             + ", ".join(sorted(DIRTY_POLICIES))
         )
     validate_startup_url_pattern(contract)
+    if not isinstance(contract.get("secretRedaction", {}), dict):
+        raise SystemExit("secretRedaction must be an object")
+    if not isinstance(contract.get("releaseConsole", {}), dict):
+        raise SystemExit("releaseConsole must be an object")
+    auth = contract.get("releaseConsole", {}).get("auth", {})
+    if not isinstance(auth, dict) or not isinstance(auth.get("tokenQueryParameter", ""), str):
+        raise SystemExit("releaseConsole.auth.tokenQueryParameter must be a string")
+    redaction_key_names(contract)
+    secret_prefixes(contract)
+    for pattern in require_string_list(secret_redaction_config(contract).get("patterns"),
+                                       "secretRedaction.patterns"):
+        try:
+            re.compile(pattern)
+        except re.error as error:
+            raise SystemExit(f"invalid secret redaction pattern: {error}") from error
     identity = contract.get("gitIdentity")
     if schema_version == 2 and "gitIdentity" in contract:
         if not isinstance(identity, dict):
@@ -205,7 +220,8 @@ def validate_contract(contract: dict[str, Any]) -> None:
                     f"target {target_id}.{key}",
                     required=True,
                 )
-        allowed_option_names(target)
+        if "target" in allowed_option_names(target):
+            raise SystemExit("target is reserved for the validated build target")
         require_string_list(target.get("forbiddenOptions"), f"target {target_id}.forbiddenOptions")
         validate_upload_schema(target)
         validate_evidence_schema(target, schema_version=schema_version)
@@ -285,23 +301,28 @@ def secret_redaction_config(contract: dict[str, Any]) -> dict[str, Any]:
 
 
 def redaction_key_names(contract: dict[str, Any]) -> set[str]:
-    return {
-        str(item).lower()
-        for item in require_string_list(
-            secret_redaction_config(contract).get("keyNames"),
-            "secretRedaction.keyNames",
-        )
-    }
+    keys = require_string_list(secret_redaction_config(contract).get("keyNames"),
+                               "secretRedaction.keyNames")
+    auth = contract.get("releaseConsole", {}).get("auth", {})
+    token = auth.get("tokenQueryParameter") if isinstance(auth, dict) else None
+    return {key.lower() for key in [*keys, "token", token] if key}
+
+
+def secret_prefixes(contract: dict[str, Any]) -> tuple[str, ...]:
+    prefixes = require_string_list(secret_redaction_config(contract).get("environmentPrefixes"),
+                                   "secretRedaction.environmentPrefixes")
+    return tuple(prefix.lower() for prefix in prefixes if prefix)
 
 
 def redact_data(value: Any, contract: dict[str, Any], key_name: str | None = None) -> Any:
-    if key_name is not None and key_name.lower() in redaction_key_names(contract):
+    if key_name is not None and (
+        key_name.lower().endswith("token")
+        or key_name.lower() in redaction_key_names(contract)
+        or key_name.lower().startswith(secret_prefixes(contract))
+    ):
         return REDACTION_MARKER
     if isinstance(value, dict):
-        return {
-            str(key): redact_data(item, contract, str(key))
-            for key, item in value.items()
-        }
+        return {str(key): redact_data(item, contract, str(key)) for key, item in value.items()}
     if isinstance(value, list):
         return [redact_data(item, contract) for item in value]
     if isinstance(value, str):
@@ -310,45 +331,43 @@ def redact_data(value: Any, contract: dict[str, Any], key_name: str | None = Non
 
 
 def redact(value: str, contract: dict[str, Any]) -> str:
-    redacted = value
-    secret_config = secret_redaction_config(contract)
-    prefixes = []
-    key_names = []
-    patterns = []
-    prefixes = require_string_list(
-        secret_config.get("environmentPrefixes"),
-        "secretRedaction.environmentPrefixes",
-    )
-    key_names = require_string_list(secret_config.get("keyNames"), "secretRedaction.keyNames")
-    patterns = require_string_list(secret_config.get("patterns"), "secretRedaction.patterns")
-
-    for prefix in prefixes:
-        redacted = re.sub(
-            rf"({re.escape(prefix)}[A-Za-z0-9_]*=)[^\s]+",
-            r"\1<redacted>",
-            redacted,
-        )
-    for key in key_names:
-        quoted = re.escape(key)
-        redacted = re.sub(
-            rf'("{quoted}"\s*:\s*")[^"]*(")',
-            rf"\1{REDACTION_MARKER}\2",
-            redacted,
-            flags=re.IGNORECASE,
-        )
-        redacted = re.sub(
-            rf"(\b{quoted}\b\s*[=:]\s*)(\"[^\"]*\"|'[^']*'|[^\s,;]+)",
-            rf"\1{REDACTION_MARKER}",
-            redacted,
-            flags=re.IGNORECASE,
-        )
-    for pattern in patterns:
+    if value.lstrip().startswith(("{", "[")):
         try:
-            redacted = re.sub(pattern, REDACTION_MARKER, redacted)
-        except re.error as error:
-            raise SystemExit(f"invalid secret redaction pattern {pattern!r}: {error}") from error
-    redacted = re.sub(r"([?&]token=)[^&\s]+", rf"\1{REDACTION_MARKER}", redacted)
-    redacted = re.sub(r"(token=)[^&\s]+", rf"\1{REDACTION_MARKER}", redacted)
+            parsed = json.loads(value)
+        except ValueError:
+            pass
+        else:
+            value = json.dumps(redact_data(parsed, contract), ensure_ascii=False)
+    keys = [re.escape(key) for key in sorted(redaction_key_names(contract))]
+    keys.append(r"[\w.-]*token")
+    keys.extend(re.escape(prefix) + r"\w*" for prefix in secret_prefixes(contract))
+    # Match the whole quoted value, including escaped quotes and embedded spaces.
+    names = "|".join(keys)
+    field = rf"""(?<!\w)["']?(?:{names})["']?\s*[=:]\s*"""
+    double_quoted = r'"(?:\\.|[^"\\])*(?:"|$)'
+    single_quoted = r"'(?:\\.|[^'\\])*(?:'|$)"
+    # Bare credentials can contain punctuation. Stop at an adjacent field
+    # assignment so its own quoted value is still handled independently.
+    bare = r"""\S+?(?=\s|$|[,;]["']?[\w.-]+["']?\s*[=:])"""
+    secret = rf"{double_quoted}|{single_quoted}|{bare}"
+
+    def mask(match: re.Match) -> str:
+        raw = match[2]
+        quote = raw[0] if raw[0] in "\"'" else ""
+        return match[1] + quote + REDACTION_MARKER + quote
+
+    def mask_query(match: re.Match) -> str:
+        key = urllib.parse.unquote_plus(match[2])
+        if re.fullmatch(names, key, flags=re.IGNORECASE):
+            return match[1] + REDACTION_MARKER
+        return match[0]
+
+    query = rf"""([?&]([^?&=\s]+)=)(?:{double_quoted}|{single_quoted}|[^&\s"]+)"""
+    redacted = re.sub(query, mask_query, value)
+    redacted = re.sub(rf"(?<![?&])({field})({secret})", mask, redacted, flags=re.IGNORECASE)
+    for pattern in require_string_list(secret_redaction_config(contract).get("patterns"),
+                                       "secretRedaction.patterns"):
+        redacted = re.sub(pattern, REDACTION_MARKER, redacted)
     return redacted
 
 
@@ -419,6 +438,9 @@ def allowed_option_names(target: dict[str, Any]) -> set[str]:
                     item.get("allowedValues"),
                     f"target {target_id}.options[{index}].allowedValues",
                 )
+            for field in ("default", "forcedValue"):
+                if field in item:
+                    validate_option_value(name, item[field], item)
             names.add(name)
         if allowed_options is not None:
             allowed_set = set(
@@ -562,7 +584,10 @@ def upload_action_targets(target: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def validate_upload_schema(target: dict[str, Any]) -> None:
-    for action_target in upload_action_targets(target):
+    actions = upload_action_targets(target)
+    for action_target in actions:
+        if action_target["upload"].get("supported") is not True:
+            raise SystemExit("upload.actions must explicitly declare supported=true")
         validate_upload_schema(action_target)
     target_id = str(target.get("id", "<unknown>"))
     upload = target.get("upload", {"supported": False})
@@ -578,6 +603,23 @@ def validate_upload_schema(target: dict[str, Any]) -> None:
         raise SystemExit(
             f"target {target_id}.upload.requiresSeparateConfirmation must be boolean"
         )
+    if actions:
+        if not supported:
+            raise SystemExit("upload.actions requires upload.supported=true")
+        for field in ("triggerOptions", "waitOptions"):
+            union = {
+                key for action in actions
+                for key in require_string_list(action["upload"].get(field), f"action.{field}")
+            }
+            if set(require_string_list(upload.get(field), f"upload.{field}")) != union:
+                raise SystemExit(f"upload.{field} must match the union of action options")
+        if upload.get("required") is True and not any(
+            action["upload"].get("required") is True for action in actions
+        ):
+            raise SystemExit("upload.required needs a mandatory action")
+        defaults_on = any(upload_requested(action, {}) for action in actions)
+        if upload.get("default", False) is not defaults_on:
+            raise SystemExit("upload.default must match the effective action defaults")
     if not supported:
         return
     required = upload.get("required", False)
@@ -622,7 +664,7 @@ class ReleaseConsole:
     def __init__(self, project: Path, contract: dict[str, Any]) -> None:
         self.project = project
         self.contract = contract
-        self.proc: subprocess.Popen[str] | None = None
+        self.proc: subprocess.Popen[bytes] | None = None
         self.base_url = ""
         self.token_key = ""
         self.token = ""
@@ -650,50 +692,55 @@ class ReleaseConsole:
             env=sanitized_environment(self.contract),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1,
             start_new_session=True,
         )
         assert self.proc.stdout is not None
-        selector = selectors.DefaultSelector()
-        selector.register(self.proc.stdout, selectors.EVENT_READ)
-        deadline = time.time() + float(self.config.get("startupTimeoutSeconds", 30))
+        deadline = time.monotonic() + float(self.config.get("startupTimeoutSeconds", 30))
         url_pattern = re.compile(pattern)
-
-        while time.time() < deadline:
-            if self.proc.poll() is not None:
-                remaining = self.proc.stdout.read() or ""
-                raise SystemExit(
-                    "release console exited before startup:\n"
-                    + redact(remaining.strip(), self.contract)
-                )
-            for key, _ in selector.select(timeout=0.2):
-                line = key.fileobj.readline()
-                if not line:
+        pending = b""
+        with selectors.DefaultSelector() as selector:
+            selector.register(self.proc.stdout, selectors.EVENT_READ)
+            while time.monotonic() < deadline:
+                if self.proc.poll() is not None:
+                    raise SystemExit("release console exited before startup")
+                if not selector.select(timeout=0.2):
                     continue
-                if not quiet:
-                    print(redact(line.rstrip(), self.contract))
-                match = url_pattern.search(line)
-                if match:
-                    parsed = parse_startup_console_url(match.group(1))
-                    self.base_url = f"{parsed.scheme}://{parsed.netloc}"
-                    if self.token_key:
-                        query = urllib.parse.parse_qs(parsed.query)
-                        self.token = query.get(self.token_key, [""])[0]
-                        if not self.token:
-                            raise SystemExit("release console URL did not include token")
-                    return
+                # read1 performs at most one pipe read. Drain every complete line
+                # before asking the selector for more bytes.
+                chunk = self.proc.stdout.read1(65536)
+                if not chunk:
+                    raise SystemExit("release console closed stdout before startup")
+                *lines, pending = (pending + chunk).split(b"\n")
+                for raw in lines:
+                    line = raw.decode("utf-8", errors="replace").rstrip("\r")
+                    match = url_pattern.search(line)
+                    if not quiet:
+                        print("Release console URL received." if match else redact(line, self.contract))
+                    if match:
+                        parsed = parse_startup_console_url(match.group(1))
+                        self.base_url = f"{parsed.scheme}://{parsed.netloc}"
+                        if self.token_key:
+                            query = urllib.parse.parse_qs(parsed.query)
+                            self.token = query.get(self.token_key, [""])[0]
+                            if not self.token:
+                                raise SystemExit("release console URL did not include token")
+                        return
         raise SystemExit("timed out waiting for release console startup")
 
     def close(self) -> None:
-        if self.proc is None or self.proc.poll() is not None:
+        if self.proc is None:
             return
-        self._signal(signal.SIGTERM)
         try:
-            self.proc.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            self._signal(signal.SIGKILL)
-            self.proc.wait(timeout=5)
+            if self.proc.poll() is None:
+                self._signal(signal.SIGTERM)
+                try:
+                    self.proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    self._signal(signal.SIGKILL)
+                    self.proc.wait(timeout=5)
+        finally:
+            if self.proc.stdout is not None:
+                self.proc.stdout.close()
 
     def _signal(self, sig: signal.Signals) -> None:
         assert self.proc is not None
@@ -1019,6 +1066,13 @@ def enforce_git_identity(
             ) from error
 
 
+def release_job_id(job: dict[str, Any]) -> str:
+    value = job.get("id")
+    if type(value) not in (str, int) or not str(value).strip():
+        raise SystemExit("release console did not return a valid job id")
+    return str(value)
+
+
 def run_build(args: argparse.Namespace) -> int:
     if not args.confirm_build:
         raise SystemExit("refusing to build without --confirm-build")
@@ -1028,7 +1082,7 @@ def run_build(args: argparse.Namespace) -> int:
     options = parse_options(args.option)
     validate_options(target, options)
     validate_required_files(project, target)
-    payload = {"target": args.target, **options}
+    payload = {**options, "target": args.target}
     enforce_git_identity(contract, target, project)
     enforce_dirty_policy(contract, target, project)
 
@@ -1044,9 +1098,7 @@ def run_build(args: argparse.Namespace) -> int:
     try:
         console.start()
         job = console.request_json("POST", console.endpoint("buildEndpoint"), payload)
-        job_id = str(job.get("id", ""))
-        if not job_id:
-            raise SystemExit("release console did not return a job id")
+        job_id = release_job_id(job)
         previous_logs: list[str] = []
         while True:
             logs = job.get("logs", [])
@@ -1091,6 +1143,8 @@ def run_build(args: argparse.Namespace) -> int:
                 "GET",
                 console.endpoint("jobEndpoint", id=job_id),
             )
+            if "id" in job and release_job_id(job) != job_id:
+                raise SystemExit("release console returned a different job id")
     except KeyboardInterrupt:
         if job_id:
             cancel = console.config.get("cancelEndpoint")

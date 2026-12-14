@@ -397,6 +397,138 @@ class ValidateContractTest(unittest.TestCase):
             CLIENT.validate_contract(self.contract)
 
 
+    def test_target_is_reserved_for_both_contract_versions(self):
+        for version in (1, 2):
+            contract = template_contract()
+            target = contract["targets"][0]
+            contract["schemaVersion"] = version
+            if version == 1:
+                del target["options"]
+                target["allowedOptions"] = ["target"]
+            else:
+                target["options"].append({"name": "target"})
+            with self.subTest(version=version), self.assertRaisesRegex(SystemExit, "reserved"):
+                CLIENT.validate_contract(contract)
+
+    def test_action_defaults_and_explicit_opt_out(self):
+        target = self.contract["targets"][1]
+        upload = target["upload"]
+        target["options"][1]["default"] = True
+        upload["actions"] = [dict(upload, id="store")]
+        upload["default"] = True
+        CLIENT.validate_contract(self.contract)
+        self.assertTrue(CLIENT.validate_upload_request(target, {}))
+        self.assertFalse(CLIENT.validate_upload_request(target, {"uploadAfterBuild": False}))
+        for change in ("missing", "disabled", "unknown", "mismatch", "badDefault", "inconsistent"):
+            contract = copy.deepcopy(self.contract)
+            ios = contract["targets"][1]
+            outer = ios["upload"]
+            action = outer["actions"][0]
+            if change == "missing":
+                del action["supported"]
+            elif change == "disabled":
+                action["supported"] = False
+            elif change == "unknown":
+                action["triggerOptions"] = ["unknown"]
+            elif change == "mismatch":
+                outer["waitOptions"] = []
+            elif change == "badDefault":
+                ios["options"][1]["default"] = "true"
+            else:
+                outer["default"] = False
+            with self.subTest(change=change), self.assertRaises(SystemExit):
+                CLIENT.validate_contract(contract)
+
+    def test_default_upload_never_reaches_console_without_authorization(self):
+        target = self.contract["targets"][1]
+        target["options"][1]["default"] = True
+        args = SimpleNamespace(project=".", contract="", target=target["id"], option=[],
+                               confirm_build=True, confirm_upload=False)
+        with (
+            mock.patch.object(CLIENT, "load_contract", return_value=self.contract),
+            mock.patch.object(CLIENT, "validate_required_files"),
+            mock.patch.object(CLIENT, "enforce_git_identity"),
+            mock.patch.object(CLIENT, "enforce_dirty_policy"),
+            mock.patch.object(CLIENT, "ReleaseConsole") as console,
+            self.assertRaisesRegex(SystemExit, "confirm-upload"),
+        ):
+            CLIENT.run_build(args)
+        console.assert_not_called()
+
+    def test_redaction_applies_to_nested_config_and_raw_logs(self):
+        self.release_console()["auth"]["tokenQueryParameter"] = "session"
+        obj = {"config": [{"APP_STORE_TOKEN": "private", "KEYSTORE_PASSWORD": "private",
+                           "password": 'a"private', "session": "private", "visible": "ok"}]}
+        clean = CLIENT.redact_data(obj, self.contract)
+        self.assertNotIn("private", json.dumps(clean))
+        self.assertEqual(clean["config"][0]["visible"], "ok")
+        for line in (json.dumps(obj), 'KEYSTORE_PASSWORD="one two private"',
+                     "KEYSTORE_PASSWORD=one,private", "KEYSTORE_PASSWORD=one;private",
+                     "KEYSTORE_PASSWORD=one&private",
+                     'https://example.invalid/?token="one two private"&visible=ok',
+                     "?t%6fken=private", "?token=one'private&x=1",
+                     "access_token=private", "?refresh_token=private",
+                     '{"password":123,"token":"one private"}',
+                     'error: {"password":123,"token":"one private"}',
+                     "KEYSTORE_PASSWORD='one two private'", 'password="a\\"private"',
+                     "http://localhost/?session=one,private&x=123", "?token=private"):
+            with self.subTest(line=line):
+                self.assertNotIn("private", CLIENT.redact(line, self.contract))
+        self.assertIn("visible=ok", CLIENT.redact("?session=one'private&visible=ok", self.contract))
+
+    def test_bad_secret_pattern_rejected_at_load(self):
+        self.contract["secretRedaction"]["patterns"] = ["["]
+        with self.assertRaisesRegex(SystemExit, "redaction pattern"):
+            CLIENT.validate_contract(self.contract)
+
+    def test_mismatched_or_invalid_job_never_finalizes(self):
+        args = SimpleNamespace(project=".", contract="", target="android-release-aab",
+                               option=[], confirm_build=True, confirm_upload=False, poll_interval=0)
+        target = self.first_target()
+        logs = [f"{target['evidence'][group][0]}: file"
+                for group in target["evidence"]["requiredLabelGroups"]]
+        for initial, received in (("one", "other"), (None, "None"), (False, False), (" ", " ")):
+            console = mock.Mock()
+            console.request_json.side_effect = [
+                {"id": initial, "running": True},
+                {"id": received, "running": False, "exitCode": 0, "logs": logs},
+            ]
+            with (
+                self.subTest(initial=initial),
+                mock.patch("sys.stdout", io.StringIO()),
+                mock.patch.object(CLIENT, "load_contract", return_value=self.contract),
+                mock.patch.object(CLIENT, "validate_required_files"),
+                mock.patch.object(CLIENT, "enforce_git_identity"),
+                mock.patch.object(CLIENT, "enforce_dirty_policy"),
+                mock.patch.object(CLIENT, "ReleaseConsole", return_value=console),
+                mock.patch.object(CLIENT, "finalize_release_record_after_build") as finalize,
+            ):
+                with self.assertRaisesRegex(SystemExit, "job id"):
+                    CLIENT.run_build(args)
+                finalize.assert_not_called()
+                console.close.assert_called_once()
+
+    def test_batched_startup_lines(self):
+        self.release_console().update(startupTimeoutSeconds=1, startCommand=[
+            sys.executable, "-c", "import time; print('ready\\nRelease console: "
+            "http://127.0.0.1:4321?token=test',flush=True); time.sleep(5)"])
+        console = CLIENT.ReleaseConsole(Path.cwd(), self.contract)
+        try:
+            console.start(quiet=True)
+            self.assertEqual(console.token, "test")
+        finally:
+            console.close()
+
+    def test_summary_cannot_require_or_default_to_an_unrequested_upload(self):
+        for field in ("default", "required"):
+            with self.subTest(field=field):
+                contract = template_contract()
+                upload = contract["targets"][1]["upload"]
+                upload["actions"] = [dict(upload, id="store")]
+                upload[field] = True
+                with self.assertRaisesRegex(SystemExit, field):
+                    CLIENT.validate_contract(contract)
+
 class StartupUrlCaptureTest(unittest.TestCase):
     def start_console(self, pattern: str, line: str):
         contract = template_contract()
@@ -406,9 +538,10 @@ class StartupUrlCaptureTest(unittest.TestCase):
         CLIENT.validate_contract(contract)
 
         process = mock.Mock()
-        process.stdout = io.StringIO(line + "\n")
+        process.stdout = io.BytesIO((line + "\n").encode())
         process.poll.return_value = None
-        selector = mock.Mock()
+        selector = mock.MagicMock()
+        selector.__enter__.return_value = selector
         selector.select.return_value = [
             (SimpleNamespace(fileobj=process.stdout), None),
         ]

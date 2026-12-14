@@ -47,6 +47,8 @@ The `releaseConsole` object should describe:
 - `statusEndpoint`: GET endpoint for non-mutating status.
 - `buildEndpoint`: POST endpoint for starting a build.
 - `jobEndpoint`: GET endpoint template for polling a job, using `{id}`.
+  Build responses must provide a nonblank string or integer job ID. If a
+  poll returns an ID, it must identify that same job before any logs are used.
 - `cancelEndpoint`: optional POST endpoint template for cancellation.
 
 When a build or poll response reports `running: false`, it must include an
@@ -77,6 +79,10 @@ Each target should describe:
 - `upload`: whether upload is unsupported, optional, required, which option names trigger upload, whether wait options exist, whether a condition must be true, and whether separate confirmation is required.
 - `evidence`: log labels, manifest paths, artifact paths, symbol paths, upload status/log labels, and fields that should appear in final summaries.
 
+The helper reserves `target` for the selected build target in both schema
+versions. Do not include it in `options` or `allowedOptions`. Defaults and
+forced values must match the option type and any allowed values.
+
 Each `options` entry should define:
 
 - `name`: payload key accepted by the release console.
@@ -97,11 +103,15 @@ The `upload` object should define:
 
 For targets with independent external uploads, `upload.actions` may contain
 non-empty objects with unique `id` values and the same upload fields above.
+Declare `supported: true` on the summary and each enabled action. Remove
+disabled actions and their triggers from the summary.
 Each action is validated separately, including its own wait and export guard;
 trigger options use their effective typed defaults when omitted. Any requested
 action requires `--confirm-upload`. Nested actions are not supported.
 Keep the outer upload object as a conservative legacy summary: the union of
-trigger/wait options and `default: true` when an action defaults on. Older
+trigger/wait options and `default: true` exactly when at least one action
+is required or defaults on. Set `required: true` on the summary only if
+at least one action is mandatory. Older
 helpers may request confirmation even after explicit opt-out, but must never
 silently bypass a default upload. Use the updated helper to apply action-specific
 conditions and honor explicit opt-out.

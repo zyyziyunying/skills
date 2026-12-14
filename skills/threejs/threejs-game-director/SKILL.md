@@ -80,8 +80,10 @@ The lead consolidates specialist results into one check set appropriate to the c
 
 ```bash
 python3 <threejs-gameplay-systems-skill-dir>/scripts/create_threejs_game.py ./my-game
+cd ./my-game
+# Install dependencies, start the dev server and prepare the manifest before capture.
 node <threejs-qa-release-skill-dir>/scripts/inspect-threejs-canvas.mjs --manifest artifacts/evidence.json --url http://127.0.0.1:5188
-python3 <director-skill-dir>/scripts/check_evidence.py ./my-game --manifest artifacts/evidence.json
+python3 <director-skill-dir>/scripts/check_evidence.py . --manifest artifacts/evidence.json
 ```
 
 Generated games carry their own `npm run inspect:canvas` and `npm run verify:visual`. Before capturing, read `references/evidence-manifest.md` and declare the expected viewport/state pairs for this pass. The checker verifies only that set and its run ID. Its result establishes artifact coverage, not aesthetic quality or gameplay correctness. When maintaining the pack itself, use `references/workflow-evaluations.md` for behavioral comparisons.

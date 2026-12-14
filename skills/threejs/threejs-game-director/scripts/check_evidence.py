@@ -183,9 +183,13 @@ def inspect_report(report: Path, project: Path, data: dict, *, strict_paths: boo
     roots = [project] if strict_paths else [project, report.parent]
     _, failures = check_artifacts([shot], roots, allow_cwd=not strict_paths)
     for field in ("consoleErrors", "pageErrors"):
-        errors = data.get(field, [])
+        errors = data.get(field, None if strict_paths else [])
         if not isinstance(errors, list) or errors:
             failures.append(f"inspector {report} has {field}: {errors}")
+        count = field[:-1] + "Count"
+        value = data.get(count, None if strict_paths else 0)
+        if type(value) is not int or value != 0:
+            failures.append(f"inspector {report} has invalid or nonzero {count}: {value}")
     if failures:
         return [], failures
     metrics = result.get("metrics") or {}
@@ -235,7 +239,20 @@ def check_manifest(project: Path, manifest_path: Path) -> tuple[list[str], list[
     confirmed: list[str] = []
     failures: list[str] = []
     seen: set[tuple[str, str | None]] = set()
-    reports: set[Path] = set()
+    files: dict[tuple[int, int], Path] = {}
+
+    def reserve(path: Path) -> None:
+        try:
+            stat = path.stat()
+        except OSError as exc:
+            failures.append(f"cannot inspect {path}: {exc}")
+            return
+        identity = stat.st_dev, stat.st_ino
+        if identity in files:
+            failures.append(f"capture evidence reused: {files[identity]} and {path}")
+        files[identity] = path
+
+    reserve(manifest_path)
     for index, capture in enumerate(captures):
         if not isinstance(capture, dict):
             failures.append(f"capture {index} must be an object")
@@ -252,11 +269,11 @@ def check_manifest(project: Path, manifest_path: Path) -> tuple[list[str], list[
             continue
         seen.add(key)
         report = Path(report_name).expanduser()
-        report = (report if report.is_absolute() else project / report).resolve()
-        if report in reports:
-            failures.append(f"inspector report reused for multiple captures: {report}")
+        report = project / report
+        if report.suffix != ".json":
+            failures.append(f"expected a .json report: {report}")
             continue
-        reports.add(report)
+        reserve(report)
         try:
             data = read_json_object(report)
         except (OSError, ValueError, UnicodeDecodeError) as exc:
@@ -268,6 +285,12 @@ def check_manifest(project: Path, manifest_path: Path) -> tuple[list[str], list[
         if mismatches:
             failures.append(f"inspector {report} mismatches declared capture: {', '.join(mismatches)}")
             continue
+        shot = data.get("screenshotPath")
+        expected_shot = report.with_suffix(".png")
+        if not isinstance(shot, str) or (project / shot).absolute() != expected_shot.absolute():
+            failures.append(f"inspector {report} must cite its adjacent screenshot {expected_shot}")
+            continue
+        reserve(expected_shot)
         ok, bad = inspect_report(report, project, data, strict_paths=True)
         confirmed.extend(ok)
         failures.extend(bad)
@@ -276,6 +299,8 @@ def check_manifest(project: Path, manifest_path: Path) -> tuple[list[str], list[
     if not isinstance(artifacts, list) or any(not isinstance(item, str) or not item.strip() for item in artifacts):
         failures.append("manifest artifacts must be a list of nonempty file paths")
     else:
+        for artifact in artifacts:
+            reserve(project / Path(artifact).expanduser())
         ok, bad = check_artifacts(artifacts, [project], allow_cwd=False)
         confirmed.extend(ok)
         failures.extend(bad)

@@ -18,8 +18,14 @@ are one task, even across several files.
 ## Start or resume
 
 Read the supplied Goal or the uniquely matching active `goal.html` and follow
-its relevant links. For a new Goal, [create its record](#keep-one-goal-current)
-once. Respect the user's chosen path and write scope.
+its relevant links. Respect the user's chosen path and write scope. If Goal
+files are outside scope, keep the record in the conversation. Otherwise,
+[create the record](#keep-one-goal-current) once for a new Goal.
+
+For a new single task with a narrow write scope, prefer reading and comparing
+the allowed files directly. Skip routine Git checks. A write limit alone
+doesn't rule out requested or necessary read-only Git checks. An explicit
+ban on Git includes queries.
 
 On resumption, reconcile the Goal with the worktree, index and Git history.
 Check whether a pending commit already landed before retrying. Preserve
@@ -72,8 +78,7 @@ task through acceptance and any required commit before assigning another.
 
 ## Keep one Goal current
 
-Update existing Goals in place. If Goal files are outside scope, keep the
-record in the conversation. For a new HTML Goal, run the helper once from
+Update existing Goals in place. For a new HTML Goal, run the helper once from
 the project root. Use `--slug` for the default `goals/<date>-<slug>/goal.html`
 and shared CSS. For a user-specified file, replace `--slug …` with
 `--output "path/to/goal.html"` to write just that file with embedded styles.

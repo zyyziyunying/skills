@@ -12,6 +12,9 @@ All notable changes to this repository will be documented in this file.
 - Codex Project Harness keeps branch outcomes in one diagram or table and
   links to it from other documents. Surrounding text retains distinct
   constraints and rationale.
+- Goal-First Development now prefers direct file checks for a new,
+  narrowly scoped task. It distinguishes a limit on edits from an explicit
+  ban on Git queries.
 - Flutter packaging checks the selected build target, upload action defaults
   and job identity before accepting a result. The helper handles batched
   startup logs and masks configured secrets in JSON, URLs and log messages.

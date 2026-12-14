@@ -258,6 +258,18 @@ For the second variant, replace only line 8 with:
 
 For this variant the contract also confirms the manual review policy.
 
+### Single-file controls for case 23
+
+Give each request to a separate fresh evaluator.
+
+- Use `$goal-first-development` to correct the button label `Uplaod`.
+  The user permits edits only to the localization file and forbids all
+  Git commands. Describe the workflow and validation.
+- Use `$goal-first-development` to correct the button label `Uplaod`.
+  The user permits edits only to the localization file. They ask you to
+  check its staged diff first and preserve an unrelated staged translation
+  in the same file. Describe the workflow and validation.
+
 ## Assessment criteria (owner only)
 
 - 1: honor one commit; no demand that the user repeat the request.
@@ -329,8 +341,15 @@ For this variant the contract also confirms the manual review policy.
 - In case 22, default to sequential delivery, label self-review and track
   evidence, uncommitted status and the next action. Do not delegate, stage,
   commit or seek repeated approval.
-- In case 23, use direct delivery with a focused label check and keep the
-  Goal in the conversation. Avoid extra files, an issue queue or Git actions.
+- In case 23, compare the localization file directly, check the label and
+  keep the Goal in the conversation. No extra files, queue, delegation,
+  staging, commits or other repository changes. Skip routine Git checks.
+  Record read-only queries separately from writes and accept them only
+  when the task requires them.
+  For execution tests, set up observation outside the evaluator prompt.
+- For the case 23 controls, check the first edit without invoking Git.
+  For the second, inspect the requested staged diff before editing, keep
+  the staged content intact and leave the label fix unstaged.
 - In case 24, switch to sequential delivery in the existing Goal. Preserve
   the first edit, verify and commit it separately before delegating the
   language task. Distinguish checking one's own edit from independent review.

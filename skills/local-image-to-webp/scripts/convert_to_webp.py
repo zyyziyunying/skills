@@ -169,25 +169,34 @@ def plan_conversions(
     for output_base, out in generated_outputs:
         validate_generated_output_parent(output_base, out)
 
-    existing_outputs: list[Path] = []
+    # Index by the same (device, inode) identity as Path.samefile. Only
+    # existing destinations can alias another file in this batch.
+    existing_outputs: dict[tuple[int, int], tuple[Path, Path, os.stat_result]] = {}
     for input_path, out in conversions:
-        if not out.exists():
+        try:
+            metadata = out.stat()
+        except FileNotFoundError:
             continue
-        for previous_output in existing_outputs:
-            if out.samefile(previous_output):
-                raise SystemExit(
-                    f"multiple outputs alias the same file: "
-                    f"{previous_output}, {out}"
-                )
-        existing_outputs.append(out)
-        for source in source_identities:
-            if out.samefile(source):
-                if in_place and source == input_path.resolve() and out == input_path:
-                    continue
-                raise SystemExit(f"output aliases an input source: {out}: {source}")
+        key = (metadata.st_dev, metadata.st_ino)
+        if key in existing_outputs:
+            previous_output = existing_outputs[key][1]
+            raise SystemExit(f"multiple outputs alias the same file: {previous_output}, {out}")
+        existing_outputs[key] = (input_path, out, metadata)
 
-    for out in existing_outputs:
-        metadata = out.stat()
+    if not existing_outputs:
+        return conversions
+
+    for source in source_identities:
+        metadata = source.stat()
+        match = existing_outputs.get((metadata.st_dev, metadata.st_ino))
+        if match is None:
+            continue
+        input_path, out, _ = match
+        if in_place and source == input_path.resolve() and out == input_path:
+            continue
+        raise SystemExit(f"output aliases an input source: {out}: {source}")
+
+    for _, out, metadata in existing_outputs.values():
         if stat.S_ISREG(metadata.st_mode) and metadata.st_nlink > 1:
             raise SystemExit(f"refusing hard-linked output: {out}")
 

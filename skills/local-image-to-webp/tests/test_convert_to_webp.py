@@ -623,6 +623,45 @@ class ConvertToWebpTest(unittest.TestCase):
             self.assert_webp(second.parent / "webp" / "two.webp", (17, 19))
             self.assertIn("converted=1 failed=1", output)
 
+    def test_repeat_batch_planning_scales_with_file_count(self) -> None:
+        # Count metadata reads rather than wall time or a particular helper.
+        real_stat = Path.stat
+
+        def plan_batch(root: Path, count: int) -> int:
+            sources = [root / f"{i}.png" for i in range(count)]
+            for source in sources:
+                source.touch()
+                source.with_suffix(".webp").touch()
+            calls = 0
+
+            def count_stat(path: Path, *args, **kwargs):
+                nonlocal calls
+                calls += 1
+                return real_stat(path, *args, **kwargs)
+
+            with mock.patch.object(Path, "stat", new=count_stat):
+                jobs = CONVERTER.plan_conversions(sources, "same-dir")
+            self.assertEqual(jobs, [(src, src.with_suffix(".webp")) for src in sources])
+            return calls
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            small = plan_batch(root, 24)
+            self.assertLessEqual(plan_batch(root, 48), 3 * small)
+
+    def test_output_cannot_alias_a_later_input(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            first = root / "first.png"
+            second = root / "second.png"
+            first.touch()
+            second.write_bytes(b"preserve this input")
+            os.link(second, first.with_suffix(".webp"))
+
+            with self.assertRaisesRegex(SystemExit, "output aliases an input source"):
+                CONVERTER.plan_conversions([first, second], "same-dir")
+            self.assertEqual(second.read_bytes(), b"preserve this input")
+
     def test_hard_linked_outputs_fail_before_writing(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)

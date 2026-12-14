@@ -9,7 +9,7 @@ Prove the game works the way a player will meet it, then prepare a shippable bui
 
 Resolve `<this-skill-dir>` and local references from the actual loaded skill file; resolve sibling skills beside it before using runner-discovered alternatives. Run the inspector from the game project with its npm dependencies installed.
 
-On macOS, use the Codex in-app browser first for checks it supports. For external Playwright checks such as the pixel inspector, follow the installed `playwright` skill's [browser runtime](../../playwright/references/browser-runtime.md). Start its shared launcher from an approved shell, then export the printed `BROWSER_CDP` URL for the inspector and scaffold tests. Reuse the task's temporary browser and stop the launcher after disconnecting. Never attach to a personal profile.
+On macOS, use the Codex in-app browser first for checks it supports. For external checks such as the pixel inspector, locate the installed skill by name and read `playwright/references/browser-runtime.md` from that installation. Start its shared launcher from an approved shell and export the printed `BROWSER_CDP` URL. Reuse the task's temporary browser and stop the launcher after disconnecting. Never attach to a personal profile.
 
 ## References
 

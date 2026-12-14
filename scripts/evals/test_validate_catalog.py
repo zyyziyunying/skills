@@ -1,9 +1,10 @@
 """Offline catalog regressions in temporary skill trees."""
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
-from validate_catalog import validate_catalog
+from validate_catalog import ROOT, validate_catalog
 
 
 class CatalogTests(unittest.TestCase):
@@ -31,6 +32,25 @@ class CatalogTests(unittest.TestCase):
         issues = self.errors()
         for reason in ("duplicate", "directory", "description", "typo"):
             self.assertIn(reason, issues)
+
+    def test_browser_consumers_in_grouped_flat_and_minimal_installs(self):
+        for layout in ("grouped", "flat", "ui-visual-review", "playwright-interactive"):
+            with self.subTest(layout=layout):
+                install = self.root / layout
+                shutil.copytree(ROOT / "playwright", install / "playwright")
+                if layout in ("grouped", "flat"):
+                    for entry in (ROOT / "threejs").glob("*/SKILL.md"):
+                        location = entry.parent.relative_to(ROOT) if layout == "grouped" else entry.parent.name
+                        shutil.copytree(entry.parent, install / location,
+                                        ignore=shutil.ignore_patterns("assets", "scripts", "node_modules"))
+                else:
+                    shutil.copytree(ROOT / layout, install / layout)
+                self.assertEqual(validate_catalog(install), [])
+                runtime = install / "playwright/references/browser-runtime.md"
+                runtime.unlink()
+                consumer = "threejs-qa-release" if layout in ("grouped", "flat") else layout
+                self.assertTrue(any(consumer in error and "browser-runtime.md" in error
+                                    for error in validate_catalog(install)))
 
     def test_manual_invocation_policy_requires_a_boolean(self):
         skill = self.skill("manual")

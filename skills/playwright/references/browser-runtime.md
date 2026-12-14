@@ -14,10 +14,12 @@ caller's OS sandbox.
 
 ## Start once, connect and reuse
 
-Use the personal launcher from any project directory:
+Use the personal launcher from any project directory. Replace `<playwright-dir>`
+with the absolute parent of this guide's `references` directory. If a project
+specifies a personal installation, use its guide and launcher together.
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/playwright/scripts/start_web_test_browser.py"
+python3 "<playwright-dir>/scripts/start_web_test_browser.py"
 ```
 
 Run that exact command in an ordinary terminal, or through a Codex shell tool

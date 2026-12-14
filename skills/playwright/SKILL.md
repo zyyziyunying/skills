@@ -14,10 +14,11 @@ When the task calls for terminal browser automation, use `playwright-cli`, prefe
 
 Check `command -v npx` before using the wrapper. If missing, inspect available runtimes or a supported browser tool before requiring installation. Use any alternative tool through its own documented API. If no compatible runtime exists, explain the missing Node.js/npm prerequisite; do not prescribe a global CLI install as necessary.
 
-Resolve `PWCLI` to this skill's actual installed location, for example:
+Replace `<playwright-dir>` with the directory containing this loaded SKILL.md.
+Use that installation for both the wrapper and the launcher.
 
 ```bash
-export PWCLI="${CODEX_HOME:-$HOME/.codex}/skills/playwright/scripts/playwright_cli.sh"
+export PWCLI="<playwright-dir>/scripts/playwright_cli.sh"
 "$PWCLI" --help
 ```
 

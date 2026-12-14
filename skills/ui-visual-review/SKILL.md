@@ -40,7 +40,7 @@ exit, unless the user asked to retain the preview. Report a retained preview's U
 and status; do not terminate a reused or uncertain process.
 
 Use available, documented browser or app tools. For macOS Web and Flutter Web
-checks, follow the shared [browser runtime](../playwright/references/browser-runtime.md)
+checks, locate the installed skill by name and read `playwright/references/browser-runtime.md`
 for browser selection and external CDP setup. When precise viewport control
 or capture is unavailable,
 use a capable permitted tool and explain the substitution. If none is available,

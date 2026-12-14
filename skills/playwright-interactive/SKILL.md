@@ -7,8 +7,8 @@ description: "Persistent browser and Electron interaction through the `node_repl
 
 Use a persistent Playwright session for iterative web or Electron debugging that benefits from reusing handles. Prefer the sibling `playwright` skill for one-shot terminal browser work when available.
 
-For macOS Web and Flutter Web checks, follow the shared
-[browser runtime](../playwright/references/browser-runtime.md) before choosing
+For macOS Web and Flutter Web checks, locate the installed skill by name and
+read `playwright/references/browser-runtime.md` from that installation before choosing
 a tool. For a Playwright connection, start the shared launcher and set
 `BROWSER_CDP` to the printed endpoint before using the web bootstrap.
 

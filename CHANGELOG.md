@@ -6,6 +6,20 @@ All notable changes to this repository will be documented in this file.
 
 ### Fixed
 
+- Flutter packaging checks the selected build target, upload action defaults
+  and job identity before accepting a result. The helper handles batched
+  startup logs and masks configured secrets in JSON, URLs and log messages.
+- Scaffold generation checks output links before copying. Default Goal
+  creation protects its shared stylesheet. Automatic screenshot names include
+  a random suffix to keep rapid captures separate.
+- Three.js budget checks read both nested and flat counters and report missing
+  measurements. Manifest verification rejects shared screenshots and nonzero
+  error counts. The starter releases input on blur, detects stalled bot runs
+  and keeps the score and target on one line.
+- Tripo resumptions refresh missing model downloads from the accepted task.
+  New journals omit raw postprocess inputs. Use `resume PATH --input SOURCE`
+  for a postprocess submission that was never accepted.
+
 - Flutter release jobs now require an integer exit code. Only zero with the
   required evidence permits successful closure. Consoles returning a string,
   boolean or null must return a JSON integer before automatic recording resumes.
@@ -19,6 +33,16 @@ All notable changes to this repository will be documented in this file.
   server for seeded captures and `npm run verify:production` for release checks.
 
 ### Changed
+
+- Release contracts must reserve `target`. List only enabled actions in
+  `upload.actions`, explicitly mark each supported, and keep summary triggers,
+  waits and default-on behavior consistent with those actions.
+- Git commit guidance protects index-only versions, checks pending operations
+  and compares each landed patch with its reviewed diff. Dart and Flutter test
+  guidance respects tests-only edits. Android size guidance includes local
+  download estimates from split APK sets.
+- Browser consumers resolve the installed Playwright guide by name. Nine
+  Three.js skills now load detailed examples and migration notes by topic.
 
 - Local link refresh now stops before changing unmanaged same-name links.
   Inspect both destinations, then use `--take-over NAME` for each intended

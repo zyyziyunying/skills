@@ -40,8 +40,10 @@ npx skills add zyyziyunying/skills --skill flutter_scene-idioms
 npx skills add zyyziyunying/skills --all
 ```
 
-For macOS browser checks with `playwright-interactive` or `ui-visual-review`,
-install `playwright` alongside them to provide the shared browser runtime guide.
+For macOS browser checks with `playwright-interactive`, `ui-visual-review` or
+`threejs-qa-release`, also install `playwright` for its shared runtime guide.
+Resolve each skill by its installed name. Three.js manifest and scorecard
+workflows also use `threejs-game-director` and `threejs-aaa-graphics-builder`.
 
 ## Available skills
 
@@ -136,8 +138,12 @@ interpreter, the local Codex runtime and system Python. Set
 The six upstream Flutter Scene entries keep their original names and integer
 versions. Other entries follow the standard lowercase hyphenated naming rule.
 
-For changes to skill decisions, also use the
-[behavior regression cases](scripts/evals/skill-behavior-cases.md).
+Offline tests exercise the release helper with simulated jobs, Tripo recovery
+with simulated responses, local file boundaries, capture manifests, and canvas
+metrics. They never package an app or submit a provider job. The
+[behavior regression cases](scripts/evals/skill-behavior-cases.md) cover agent
+decisions separately. Run relevant cases with a fresh evaluator after changing
+instructions. An offline pass does not establish how a model routed a request.
 Browser checks run separately in a generated game with dependencies installed.
 Follow [Three.js QA](skills/threejs/threejs-qa-release/SKILL.md) for browser
 setup, then run `npm run verify:visual` and `npm run verify:production`.

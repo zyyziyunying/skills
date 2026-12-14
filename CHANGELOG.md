@@ -4,7 +4,30 @@ All notable changes to this repository will be documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- Flutter release jobs now require an integer exit code. Only zero with the
+  required evidence permits successful closure. Consoles returning a string,
+  boolean or null must return a JSON integer before automatic recording resumes.
+- Corrected Flutter size analysis commands and report discovery. Measure
+  obfuscated artifacts separately from single-ABI Android analysis.
+- The Three.js inspector now compares pixels within each color channel and
+  excludes HTML overlays from the pixel sample. It rejects conflicting
+  capture paths before launching a browser. The saved screenshot retains the UI.
+- The Three.js starter now installs cleanly with `npm ci`. Test hooks,
+  diagnostics and tuning controls are development-only. Use the development
+  server for seeded captures and `npm run verify:production` for release checks.
+
 ### Changed
+
+- Local link refresh now stops before changing unmanaged same-name links.
+  Inspect both destinations, then use `--take-over NAME` for each intended
+  replacement. Real directories and regular files remain protected.
+- Indexed existing WebP outputs by file identity to reduce repeated batch
+  checks. The macOS USB guide now supports a relocated launcher directory.
+- Shortened the Three.js shader and loader entries, added r184 decoder
+  guidance and scoped external asset work to approved inputs and costs.
+  Clarified skill selection for Dart, Flutter UI and Three.js tasks.
 
 - Made progressive delivery the default for multi-task Goals in
   `goal-first-development`. Single tasks keep a short workflow. Repeated
@@ -27,6 +50,9 @@ All notable changes to this repository will be documented in this file.
 
 ### Added
 
+- Run `python3 scripts/check-skills.py` for offline catalog and regression
+  checks. The Three.js inspector and starter tests also support a temporary
+  browser via `BROWSER_CDP`.
 - Added `session-work-report` for concise, evidence-backed session recaps,
   completion reports, and handoffs, with Mermaid or tabular visuals selected
   only when they materially improve understanding.

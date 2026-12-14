@@ -40,7 +40,7 @@ node <threejs-qa-release-skill-dir>/scripts/inspect-threejs-canvas.mjs \
 python3 <director-skill-dir>/scripts/check_evidence.py . --manifest artifacts/evidence.json
 ```
 
-The inspector writes each report to its declared path, with the screenshot beside it (same name, `.png`), and prints one summary line per capture. Screenshots are saved at CSS pixel size, so a mobile capture is 390 px wide rather than device resolution.
+The inspector writes each report to its declared path, with the screenshot beside it (same name, `.png`), and prints one summary line per capture. The saved CSS-scale screenshot includes the UI. Pixel checks use a separate capture with HTML overlays and CSS backgrounds hidden. A HUD drawn inside the canvas still counts as pixels, so check the scene itself in the saved image.
 
 A named state calls and awaits `setState(name)`. The hook must finish scene setup and return `{ state: name }`. Named captures also require `setPausedForScreenshot(paused)`, which immediately stops simulation/state transitions while rendering continues. The inspector freezes immediately after setup, then awaits visual stabilization and rendered frames within a bounded preparation timeout. Missing hooks, unknown states, timeouts, or mismatched acknowledgments fail. Explicit `--seed` likewise requires a working seed hook. Implement hooks for real project states instead of faking acknowledgments. The inspector records `state`, `requestedState`, `appliedState`, and `runId` alongside existing diagnostics, pixel metrics, and screenshot paths.
 

@@ -401,9 +401,52 @@ function cropImage(png, rect) {
   return { width, height, data };
 }
 
-// One CSS-scale full-page screenshot serves as both the review image and the
-// canvas sample: a device-pixel mobile capture costs several times the image
-// tokens and screenshot time for no extra evidence at this sampling density.
+// Compare each channel across visible pixels. A fixed linear stride can
+// sample just one column of a repeating pattern, so scan the cropped buffer.
+export function sampleCanvasPixels({ data }) {
+  const min = [255, 255, 255];
+  const max = [0, 0, 0];
+  let alphaPixels = 0;
+  const colors = new Set();
+
+  for (let offset = 0; offset < data.length; offset += 4) {
+    const alpha = data[offset + 3];
+    if (alpha === 0) continue;
+    alphaPixels += 1;
+    let bucket = alpha >> 6;
+    for (let channel = 0; channel < 3; channel++) {
+      const value = data[offset + channel];
+      min[channel] = Math.min(min[channel], value);
+      max[channel] = Math.max(max[channel], value);
+      bucket = (bucket << 4) | (value >> 4);
+    }
+    colors.add(bucket);
+  }
+
+  // Keep the report field name for compatibility. It measures channel range.
+  const variance = Math.max(0, ...max.map((value, i) => value - min[i]));
+  const ok = alphaPixels > 256 && (variance > 8 || colors.size > 3);
+  return {
+    ok,
+    reason: ok ? 'nonblank' : 'low-variance',
+    alphaPixels,
+    variance,
+    colorBuckets: colors.size,
+  };
+}
+
+// Keep the original screenshot for review. An HTML HUD or a parent gradient
+// behind a transparent canvas must not count as game pixels in the probe.
+export const canvasProbeOptions = {
+  scale: 'css',
+  omitBackground: true,
+  style: `
+    html, body, canvas { background: none !important; }
+    body, body *:not(canvas) { visibility: hidden !important; }
+    canvas { visibility: visible !important; }
+  `,
+};
+
 async function captureCanvas(page, mode, screenshotPath) {
   const { PNG } = await loadDependency('pngjs');
   const layout = await page.evaluate(() => {
@@ -416,42 +459,19 @@ async function captureCanvas(page, mode, screenshotPath) {
     };
   });
   await mkdir(path.dirname(screenshotPath), { recursive: true });
-  const buffer = await page.screenshot({ path: screenshotPath, fullPage: true, scale: 'css' });
+  await page.screenshot({ path: screenshotPath, fullPage: true, scale: 'css' });
   const { rect } = layout;
   if (!rect || rect.width < 32 || rect.height < 32) {
     return { ok: false, reason: 'canvas-too-small', rect };
   }
 
+  const buffer = await page.screenshot({ fullPage: true, ...canvasProbeOptions });
   const png = cropImage(PNG.sync.read(buffer), rect);
   if (png.width < 32 || png.height < 32) return { ok: false, reason: 'canvas-too-small', rect };
-  let min = 255;
-  let max = 0;
-  let alphaPixels = 0;
-  const colors = new Set();
-  const stride = Math.max(1, Math.floor((png.width * png.height) / 4096));
-
-  for (let pixel = 0; pixel < png.width * png.height; pixel += stride) {
-    const offset = pixel * 4;
-    const r = png.data[offset];
-    const g = png.data[offset + 1];
-    const b = png.data[offset + 2];
-    const a = png.data[offset + 3];
-    min = Math.min(min, r, g, b);
-    max = Math.max(max, r, g, b);
-    if (a > 0) alphaPixels += 1;
-    colors.add(`${r >> 4},${g >> 4},${b >> 4},${a >> 6}`);
-  }
-
-  const variance = max - min;
-  const ok = alphaPixels > 256 && (variance > 8 || colors.size > 3);
   return {
-    ok,
-    reason: ok ? 'nonblank' : 'low-variance',
+    ...sampleCanvasPixels(png),
     rect,
     drawingBuffer: layout.drawingBuffer,
-    alphaPixels,
-    variance,
-    colorBuckets: colors.size,
     metrics: computePixelMetrics(png),
     renderBudget: checkRenderBudget(layout.game?.renderer ?? null, mode),
     diagnostics: layout.game,

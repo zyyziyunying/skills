@@ -54,11 +54,28 @@ def rewrite_json_name(path: Path, name: str) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def check_destination(source: Path, target: Path) -> None:
+    """Preflight the complete copy set, including JSON files rewritten later."""
+    if target.is_symlink():
+        raise SystemExit(f"Refusing scaffold destination symlink: {target}")
+    if not target.exists():
+        return
+    if source.is_dir():
+        if not target.is_dir():
+            raise SystemExit(f"Expected a directory: {target}")
+        for child in source.iterdir():
+            if not ignore(str(source), [child.name]):
+                check_destination(child, target / child.name)
+    elif not target.is_file() or target.stat().st_nlink != 1:
+        raise SystemExit(f"Refusing non-regular or hard-linked output: {target}")
+
+
 def create_game(target: Path, force: bool) -> None:
     source = scaffold_dir()
     if not source.is_dir():
         raise SystemExit(f"Scaffold not found: {source}")
 
+    check_destination(source, target)
     if target.exists() and any(target.iterdir()) and not force:
         raise SystemExit(f"Target is not empty: {target}\nUse --force to copy into it anyway.")
 

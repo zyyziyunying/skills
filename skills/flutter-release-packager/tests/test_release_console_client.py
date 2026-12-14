@@ -703,54 +703,59 @@ class ReleaseLifecycleTest(unittest.TestCase):
             self.assertIn("separately confirmed push-tag flow", output.getvalue())
             self.assertIn(str(event_file.resolve()), output.getvalue())
 
-    def test_failed_build_or_requested_upload_never_finalizes_record(self) -> None:
+    def test_only_integer_zero_can_finalize_build_or_requested_upload(self) -> None:
+        contract = template_contract()
+        records = contract["releaseRecords"]
+        assert isinstance(records, dict)
+        records["autoRecordAfterBuildSuccess"] = True
+        target = CLIENT.target_by_id(contract, "ios-app-store-ipa")
+        evidence = target["evidence"]
+        logs = [
+            f"{evidence[group][0]}: build/{group}"
+            for group in evidence["requiredLabelGroups"]
+        ]
+        missing = object()
         for requested_upload in (False, True):
-            with self.subTest(requested_upload=requested_upload):
-                contract = template_contract()
-                records = contract["releaseRecords"]
-                targets = contract["targets"]
-                assert isinstance(records, dict)
-                assert isinstance(targets, list)
-                target = targets[0]
-                assert isinstance(target, dict)
-                records["autoRecordAfterBuildSuccess"] = True
-                args = SimpleNamespace(
-                    project=str(Path.cwd()),
-                    contract=CLIENT.DEFAULT_CONTRACT_PATH,
-                    target=target["id"],
-                    option=[],
-                    confirm_build=True,
-                    confirm_upload=requested_upload,
-                    poll_interval=0,
-                )
+            args = SimpleNamespace(
+                project=str(Path.cwd()),
+                contract=CLIENT.DEFAULT_CONTRACT_PATH,
+                target=target["id"],
+                option=["uploadAfterBuild=true"] if requested_upload else [],
+                confirm_build=True,
+                confirm_upload=requested_upload,
+                poll_interval=0,
+            )
+            for code in (missing, None, "", "0", False, True, 0.0, 0.5, [], {}, 0, 17):
+                job = {"id": "finished-job", "running": False, "logs": logs}
+                if code is not missing:
+                    job["exitCode"] = code
                 console = mock.Mock()
-                console.request_json.return_value = {
-                    "id": "failed-job",
-                    "running": False,
-                    "exitCode": 17,
-                    "logs": [],
-                }
-
+                console.request_json.return_value = job
                 with (
+                    self.subTest(requested_upload=requested_upload, exit_code=code),
+                    mock.patch("sys.stdout", io.StringIO()),
+                    mock.patch("sys.stderr", io.StringIO()) as errors,
                     mock.patch.object(CLIENT, "load_contract", return_value=contract),
                     mock.patch.object(CLIENT, "validate_required_files"),
                     mock.patch.object(CLIENT, "enforce_git_identity"),
                     mock.patch.object(CLIENT, "enforce_dirty_policy"),
-                    mock.patch.object(
-                        CLIENT,
-                        "validate_upload_request",
-                        return_value=requested_upload,
-                    ),
                     mock.patch.object(CLIENT, "ReleaseConsole", return_value=console),
                     mock.patch.object(
                         CLIENT,
                         "finalize_release_record_after_build",
                     ) as finalize,
                 ):
-                    self.assertEqual(CLIENT.run_build(args), 17)
-
-                finalize.assert_not_called()
-                console.close.assert_called_once()
+                    result = CLIENT.run_build(args)
+                    console.close.assert_called_once()
+                    if type(code) is int:
+                        self.assertEqual(result, code)
+                    else:
+                        self.assertEqual(result, 1)
+                        self.assertIn("exitCode", errors.getvalue())
+                    if type(code) is int and code == 0:
+                        finalize.assert_called_once()
+                    else:
+                        finalize.assert_not_called()
 
     def test_missing_required_evidence_never_finalizes_record(self) -> None:
         contract = template_contract()

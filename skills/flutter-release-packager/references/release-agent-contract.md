@@ -49,6 +49,12 @@ The `releaseConsole` object should describe:
 - `jobEndpoint`: GET endpoint template for polling a job, using `{id}`.
 - `cancelEndpoint`: optional POST endpoint template for cancellation.
 
+When a build or poll response reports `running: false`, it must include an
+integer `exitCode` for the entire job, including any requested upload. Only
+integer zero with all required evidence permits successful completion.
+Missing, null, boolean, fractional, and string values fail the check and
+prevent automatic tagging and record append.
+
 Each target should describe:
 
 - `id`: stable machine-readable target id.

@@ -1057,8 +1057,12 @@ def run_build(args: argparse.Namespace) -> int:
                     print(redact(line, contract))
                 previous_logs = current_logs
             if job.get("running") is False:
-                exit_code = int(job.get("exitCode", 1) or 0)
+                exit_code = job.get("exitCode")
                 evidence_found = print_evidence(previous_logs, target, contract)
+                # JSON false compares equal to 0 in Python.
+                if type(exit_code) is not int:
+                    print("Finished release job requires an integer exitCode.", file=sys.stderr)
+                    return 1
                 missing_evidence = missing_required_evidence_groups(
                     target,
                     evidence_found,

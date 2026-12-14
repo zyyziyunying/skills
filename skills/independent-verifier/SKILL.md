@@ -34,17 +34,21 @@ assertions on authoritative facts.
 
 Use a fresh subagent when a second opinion adds value and delegation is available.
 Disable inherited conversation context with `fork_turns: "none"`,
-`fork_context: false`, or the documented equivalent. Send neutral artifacts,
-fact sources, scope, permissions, and the absolute reference path. Resolve it
-from the directory of the loaded `SKILL.md`. The delegated verifier reads the
-reference and runs the mode directly.
+`fork_context: false`, or the documented equivalent. Resolve the reference
+relative to the loaded `SKILL.md`. When drafting or sending a delegation prompt,
+copy the exact absolute path used to read the reference and verify it exists.
+Include neutral artifacts, fact sources, scope, and permissions. The delegated
+verifier reads the reference and runs the mode directly.
 
-For small tasks or when isolation is unavailable, verify directly and label it
-as direct verification.
+For small tasks or when isolation is unavailable, verify directly.
 
 ## Handoff
 
-Report the mode, verification shape, evidence, and material gaps. Complete the
-current checkpoint and name the next one when needed. Attribute delegated
-findings and distinguish any owner disagreement. The owner controls
-implementation, goal changes, and closure.
+For Review, use only the [Review result format](references/review.md#result).
+
+In other modes, report the mode, whether verification was direct or delegated,
+evidence, and material gaps. Complete the current checkpoint and name the next
+one when needed. Attribute delegated findings and distinguish any owner
+disagreement.
+
+The owner controls implementation, goal changes, and closure.

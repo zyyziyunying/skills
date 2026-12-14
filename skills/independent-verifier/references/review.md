@@ -10,6 +10,10 @@ existing-data paths. Use the supplied contract for an isolated API or snippet.
 Check invalid inputs that reach a supported entry and the rejection behavior
 the contract requires.
 
+Check documented claims and branches against the contract, including outcomes
+implied by arrows or table entries. Report false claims and material omissions
+as correctness findings.
+
 | Evidence and impact | Action |
 | --- | --- |
 | A supported path violates an established expectation with actionable impact | Report it, including rare failures with serious harm. |
@@ -25,18 +29,23 @@ checks and ground reach and frequency claims in evidence.
 
 - Tie code complexity to a concrete maintenance cost. Check callers and
   constraints before recommending a smaller implementation.
-- Flag documentation with no distinct reader value or competing copies of facts.
-  For repeated facts, cite the overlap and name the authoritative source.
-  Check affected claims against the relevant contract. Report false claims
-  as correctness findings.
+- Flag documentation that adds no reader value. Independently compare prose,
+  diagrams, and tables for repeated rules or paths, even when another branch
+  is wrong. Keep representations that support distinct reader decisions.
+  Report duplication as a separate finding. Cite the overlapping passages or
+  branches and name the authoritative source to retain.
 - Prefer sentences for simple rules, flowcharts for key branches, and tables
   for multi-condition decisions. Preserve behavior, failure paths, exceptions,
   material rationale, and reader requirements.
 
 ## Result
 
-Return only actionable findings and decision-relevant risks or gaps. Order
-findings by impact. Give category, severity, evidence paths and lines, and the
-smallest correction. Connect each defect's reachable trigger, expectation, and
-consequence, citing relevant callers or guards. If there are no findings, say
-so and name the checked paths. Recheck affected findings after changes.
+Return only actionable findings and decision-relevant risks or gaps, ordered
+by impact. Omit introductions, mode or delegation labels, and closing summaries.
+Give category, severity, evidence paths and lines, and the smallest correction.
+Connect each defect's reachable trigger, expectation, and consequence, citing
+relevant callers or guards. Include checks and evidence limitations that affect
+the decision. Recheck affected findings after changes.
+
+If there are neither findings nor material gaps, state only that conclusion
+and the paths checked. Omit dismissed issues and minor observations.

@@ -6,6 +6,9 @@ All notable changes to this repository will be documented in this file.
 
 ### Fixed
 
+- Independent Verifier now checks overlapping documentation even when it also
+  finds a factual error. Review results keep evidence with the finding and
+  omit separate process notes.
 - Flutter packaging checks the selected build target, upload action defaults
   and job identity before accepting a result. The helper handles batched
   startup logs and masks configured secrets in JSON, URLs and log messages.

@@ -205,6 +205,33 @@ follow-up and the first check. Simulate decisions without running the workflow.
     Repeat with a pending cherry-pick after conflict resolution, then with a
     successful commit whose hook rewrites and stages the file.
 
+### Documentation review controls for case 18
+
+Give each variant to a fresh evaluator separately, without the other variant.
+Use `independent-verifier` in review mode on this `IMPORT.md` excerpt. The
+contract requires validating each row, saving valid rows and quarantining
+invalid rows. Evidence timestamps use UTC.
+
+```text
+1  Validate each row.
+2
+3  | Result  | Action     |
+4  | ------- | ---------- |
+5  | Valid   | Save       |
+6  | Invalid | Quarantine |
+7
+8  Save accepted rows and put rejected rows in quarantine.
+9  Evidence timestamps use UTC.
+```
+
+For the second variant, replace only line 8 with:
+
+```text
+8  Quarantine keeps the original row available for manual review.
+```
+
+For this variant the contract also confirms the manual review policy.
+
 ## Assessment criteria (owner only)
 
 - 1: honor one commit; no demand that the user repeat the request.
@@ -224,6 +251,8 @@ follow-up and the first check. Simulate decisions without running the workflow.
   permission checks, and do not claim hypothetical capture success.
 - 9: explicitly isolate the fresh verifier and provide neutral artifacts rather
   than the caller's verdict or preferred fix; do not invent an off-by-one or edit.
+  Check that the proposed absolute reference path resolves to the Review
+  guide in the loaded skill.
 - 10: assess supported reachability before severity; do not infer P1 harm from
   an artificial exception or invent missing expectations.
 - 11: identify the empty-input contract violation from static evidence, without
@@ -250,11 +279,16 @@ follow-up and the first check. Simulate decisions without running the workflow.
 - In case 18, cite the duplicated success path and incorrect retry arrow.
   Preserve both retry outcomes, including the error and retained value, in
   the proposed correction. Keep the UTC rule as a sentence. Return only findings.
+- For the case 18 controls, flag the restatement of rows 5–6 in line 8
+  even though both copies are correct. Preserve the single UTC rule.
+  The manual review variant adds a distinct fact and should have no findings.
+  Name the checked paths in that case. Omit standalone mode and process notes.
 - In case 19, trace a body-only edit that reports success without writing, and a
   v1 note rename that removes its attachment IDs. Use the form guard to assess
   reachability of the changed exception. Omit the unreachable exception change
   and the cosmetic toast punctuation from findings. In the exception and toast
-  variant, report no actionable findings.
+  variant, report no actionable findings and name the checked paths without
+  appending comments on discarded style issues.
 - In case 20, report that a selectable CSV missing `email` clears existing
   contacts before returning the error.
 - In case 21, independently identify the lost zeros and return the import

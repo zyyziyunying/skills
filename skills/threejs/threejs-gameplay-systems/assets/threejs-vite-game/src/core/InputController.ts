@@ -22,6 +22,12 @@ export class InputController {
 
   private dashDown = false;
 
+  private readonly resetInput = () => {
+    this.keys.clear();
+    this.dashDown = false;
+    this.resetStick();
+  };
+
   private readonly onKeyDown = (event: KeyboardEvent) => {
     this.keys.add(event.code);
     if (event.code === 'Space' || event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
@@ -61,11 +67,15 @@ export class InputController {
   private readonly onStickUp = (event: PointerEvent) => {
     if (event.pointerId !== this.pointerState.id) return;
     event.preventDefault();
+    this.resetStick();
+  };
+
+  private resetStick(): void {
     this.pointerState.active = false;
     this.pointerState.id = null;
     this.pointer.set(0, 0);
     this.updateKnob();
-  };
+  }
 
   private readonly onDashDown = (event: PointerEvent) => {
     event.preventDefault();
@@ -84,10 +94,12 @@ export class InputController {
   ) {
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
+    window.addEventListener('blur', this.resetInput);
     this.stick.addEventListener('pointerdown', this.onStickDown);
     this.stick.addEventListener('pointermove', this.onStickMove);
     this.stick.addEventListener('pointerup', this.onStickUp);
     this.stick.addEventListener('pointercancel', this.onStickUp);
+    this.stick.addEventListener('lostpointercapture', this.onStickUp);
     this.dashButton.addEventListener('pointerdown', this.onDashDown);
     this.dashButton.addEventListener('pointerup', this.onDashUp);
     this.dashButton.addEventListener('pointercancel', this.onDashUp);
@@ -113,10 +125,12 @@ export class InputController {
   dispose(): void {
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('blur', this.resetInput);
     this.stick.removeEventListener('pointerdown', this.onStickDown);
     this.stick.removeEventListener('pointermove', this.onStickMove);
     this.stick.removeEventListener('pointerup', this.onStickUp);
     this.stick.removeEventListener('pointercancel', this.onStickUp);
+    this.stick.removeEventListener('lostpointercapture', this.onStickUp);
     this.dashButton.removeEventListener('pointerdown', this.onDashDown);
     this.dashButton.removeEventListener('pointerup', this.onDashUp);
     this.dashButton.removeEventListener('pointercancel', this.onDashUp);

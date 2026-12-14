@@ -29,6 +29,19 @@ test('a HUD and page background cannot pass the canvas check', async ({ page }) 
   await expect(page.getByText('Score 42')).toBeVisible();
 });
 
+test('blur releases held controls even without keyup', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => (window.__THREE_GAME_DIAGNOSTICS__?.frame ?? 0) > 10);
+  const speed = () => page.evaluate(() => window.__THREE_GAME_DIAGNOSTICS__?.player.speed);
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyD');
+  await expect.poll(speed).toBeGreaterThan(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect.poll(speed).toBeLessThan(0.1);
+  await page.keyboard.up('KeyD');
+  await page.keyboard.up('ShiftLeft');
+});
+
 test('renders a nonblank interactive game canvas', async ({ page }, testInfo) => {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];

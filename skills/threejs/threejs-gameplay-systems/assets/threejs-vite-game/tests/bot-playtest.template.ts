@@ -88,21 +88,20 @@ test('bot playtest: scripted input drives progress without errors', async ({ pag
 
     const snap = await sample();
     const prev = snapshots[snapshots.length - 1];
-    if (snap) {
-      const moved = Math.hypot(snap.x - prev.x, snap.z - prev.z);
-      distance += moved;
-      const progressed = snap.score > prev.score || (snap.complete && !prev.complete);
-      if (progressed && stepOfFirstScore === -1) stepOfFirstScore = index;
-      // Softlock signature: frames advance while held input neither moves the
-      // player nor progresses the objective.
-      if (snap.frame > prev.frame && moved < 0.2 && !progressed) softlockWindows += 1;
-      snapshots.push(snap);
-    }
+    if (!snap) throw new Error(`Missing diagnostics at step ${index + 1}`);
+    expect(snap.frame, `Game loop stalled at step ${index + 1}`).toBeGreaterThan(prev.frame);
+    const moved = Math.hypot(snap.x - prev.x, snap.z - prev.z);
+    distance += moved;
+    const progressed = snap.score > prev.score || (snap.complete && !prev.complete);
+    if (progressed && stepOfFirstScore === -1) stepOfFirstScore = index;
+    if (moved < 0.2 && !progressed) softlockWindows += 1;
+    snapshots.push(snap);
+    if (snap.complete) break;
   }
 
   const after = snapshots[snapshots.length - 1];
   const report = {
-    steps: INPUT_SCRIPT.length,
+    steps: snapshots.length - 1,
     framesAdvanced: after.frame - (before as BotSnapshot).frame,
     scoreBefore: (before as BotSnapshot).score,
     scoreAfter: after.score,

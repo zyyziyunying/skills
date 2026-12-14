@@ -338,6 +338,9 @@ def job_context(args: argparse.Namespace) -> Iterator[Checkpoint]:
         return
     options = {key: value for key, value in vars(args).items() if key in CHECKPOINT_ARGS}
     options["out_dir"] = str(Path(args.out_dir).expanduser().resolve())
+    if args.command == "postprocess":
+        # Task IDs and upload tokens are both opaque strings.
+        options["original_task_id"] = None
     if options.get("image"):
         # A remote reference can be a signed URL. Re-supply it only if no task was
         # accepted; accepted jobs need just their IDs, never the source URL again.
@@ -382,7 +385,11 @@ def ensure_task(
     intent: dict[str, Any] = {"type": task_type}
     # Never record raw signed URLs or upload tokens in the checkpoint intent; only parent task IDs.
     raw_input = built.get("input")
-    if isinstance(raw_input, str) and not raw_input.startswith(("http://", "https://")) and task_type != "image_to_model":
+    if job.data["command"] == "postprocess":
+        if not raw_input:
+            raise TripoError("No accepted postprocess task. Resume with --input SOURCE.")
+        intent["input_sha256"] = hashlib.sha256(raw_input.encode()).hexdigest()
+    elif isinstance(raw_input, str) and not raw_input.startswith(("http://", "https://")) and task_type != "image_to_model":
         intent["input"] = raw_input
     stage["request"] = intent
     stage["state"] = "submitting"
@@ -416,6 +423,10 @@ def file_matches(record: dict[str, Any]) -> bool:
         return False
 
 
+def has_model(files: dict[str, Any]) -> bool:
+    return bool({"model", "pbr_model", "base_model"}.intersection(files))
+
+
 def finish_stage(api_key: str, job: Checkpoint, name: str, args: argparse.Namespace, out_dir: Path | None = None) -> tuple[dict[str, Any], list[Path]]:
     stage = job.stage(name)
     task_id = stage["task_id"]
@@ -427,11 +438,14 @@ def finish_stage(api_key: str, job: Checkpoint, name: str, args: argparse.Namesp
                                  on_update=lambda result: job.record_task(name, result))
             job.record_task(name, task)
             fresh_task = True
-        if task.get("status") != "success" or out_dir is None:
+        if (task.get("status") != "success" or out_dir is None
+                or stage.get("request", {}).get("type") == "animate_prerigcheck"):
             return task, []
         records = stage["files"]
-        if stage.get("downloads_complete") and all(file_matches(record) for record in records.values()):
+        if stage.get("downloads_complete") and has_model(records) and all(file_matches(record) for record in records.values()):
             return task, [Path(record["path"]) for record in records.values()]
+        stage["downloads_complete"] = False
+        job.save()
         if not fresh_task:
             # Refresh signed download URLs from the accepted task, never from disk.
             task = get_task(api_key, task_id)
@@ -603,8 +617,12 @@ def download_outputs(task: dict[str, Any], out_dir: Path, *, job: Checkpoint | N
     output = task.get("output") or {}
     paths: list[Path] = []
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / f"{task_id}.json").write_text(json.dumps(task, indent=2), encoding="utf-8")
     urls = extract_output_urls(output)
+    if not has_model(urls):
+        raise TripoError("No model download URL. Refresh the accepted task with resume or download.",
+                         "invalid_artifact")
+    metadata = {key: task[key] for key in ("task_id", "status", "type", "progress") if key in task}
+    atomic_write(out_dir / f"{safe_name(task_id)}.json", json.dumps(metadata, indent=2).encode())
     records = job.stage(stage_name)["files"] if job is not None else {}
     for key, url in urls.items():
         if key in records and file_matches(records[key]):
@@ -619,8 +637,6 @@ def download_outputs(task: dict[str, Any], out_dir: Path, *, job: Checkpoint | N
     if job is not None:
         job.stage(stage_name)["downloads_complete"] = True
         job.save()
-    if not paths:
-        eprint("No downloadable output URLs found.")
     return paths
 
 
@@ -1249,7 +1265,18 @@ def cmd_resume(args: argparse.Namespace) -> None:
                 raise TripoError("--stop-after rig|animations requires a character-pipeline checkpoint. Single jobs never add paid stages.")
         if args.image is not None and command != "image":
             raise TripoError("--image is only for resuming an image submission.")
+        if args.input is not None and command != "postprocess":
+            raise TripoError("--input is only for resuming a postprocess submission.")
         job = Checkpoint(path, data)
+        if command == "postprocess":
+            # Migrate old journals before saving any subsequent update.
+            legacy_input = data["args"].get("original_task_id")
+            data["args"]["original_task_id"] = None
+            intent = job.stage("task").get("request", {})
+            parent = intent.pop("input", None) or legacy_input
+            if parent:
+                intent["input_sha256"] = hashlib.sha256(parent.encode()).hexdigest()
+                job.save()
         if args.task_id:
             uncertain = [stage for stage in data["stages"].values() if not stage.get("task_id") and stage["state"] in {"submitting", "unknown_submission"}]
             if len(uncertain) != 1:
@@ -1261,6 +1288,11 @@ def cmd_resume(args: argparse.Namespace) -> None:
                 raise TripoError("Reconciled task type does not match the saved submission intent.")
             expected_parent = expected.get("input") or expected.get("original_model_task_id")
             actual_parent = task.get("input") or task.get("original_model_task_id")
+            if expected.get("input_sha256") and actual_parent and (
+                not isinstance(actual_parent, str)
+                or hashlib.sha256(actual_parent.encode()).hexdigest() != expected["input_sha256"]
+            ):
+                raise TripoError("Reconciled task input does not match the saved submission intent.")
             if expected_parent and actual_parent and actual_parent != expected_parent:
                 raise TripoError("Reconciled task input does not match the saved submission intent.")
             stage.update(task_id=args.task_id, state="submitted")
@@ -1277,6 +1309,8 @@ def cmd_resume(args: argparse.Namespace) -> None:
             saved.timeout = args.timeout
         if args.image is not None:
             saved.image = args.image
+        if command == "postprocess":
+            saved.original_task_id = args.input or legacy_input
         if command != "character-pipeline":
             saved.wait = True
             saved.download = True
@@ -1314,7 +1348,7 @@ def validate_checkpoint(data: Any) -> None:
         value = options[key]
         default = defaults[key]
         if value is None:
-            if default is not None and key != "image":
+            if default is not None and key not in {"image", "original_task_id"}:
                 invalid(f"argument {key} cannot be null")
         elif type(default) is bool:
             if type(value) is not bool:
@@ -1562,6 +1596,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="character checkpoint stage limit for this invocation (default: animations); single text/image jobs accept only model")
     resume.add_argument("--task-id", help="reconcile the one uncertain POST using its independently recovered Tripo task ID; never resubmit it")
     resume.add_argument("--image", help="re-supply an unsaved remote image URL or local path if the image task was never accepted")
+    resume.add_argument("--input", help="re-supply the source for a postprocess task never accepted")
     resume.set_defaults(func=cmd_resume)
 
     post = sub.add_parser("postprocess", help="submit Tripo v3 model/mesh/animation postprocess task")

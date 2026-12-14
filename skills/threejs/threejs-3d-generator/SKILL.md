@@ -97,6 +97,10 @@ The helper retries safe status/download reads with bounded backoff, never paid t
 
 For coordinated games follow `threejs-game-director/references/asset-recovery.md`; continue independent implementation while generation runs. Explicitly procedural or no-external-service requests override generated-asset defaults. Record pending jobs and user corrections in the project note, preserving completed assets instead of repeating generation.
 
+If a postprocess submission was never accepted, use `resume CHECKPOINT --input SOURCE`.
+Keep the source available privately. New checkpoints store only its fingerprint.
+A missing model or preview-only result needs a fresh download from the same task ID.
+
 ## Rigging and animation guardrails
 
 Hard-stop rules preventing the expensive failure modes (full measurements, preset tables, and engine fixes live in `references/api-notes.md` and `references/threejs-integration.md`):

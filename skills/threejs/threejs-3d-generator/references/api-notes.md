@@ -25,7 +25,8 @@ Query a task with the same API key that created it. Output download URLs expire 
 Usage is in `SKILL.md` → Resuming and Recovery. The helper's guarantees behind it:
 
 - Checkpoint writes are atomic and concurrent access is locked. A saved submission intent with no accepted ID is uncertain, even after a crash: reconcile it with a real recovered task ID via `resume PATH --task-id ID`, and never edit the journal to pretend it was rejected.
-- Remote input URLs are not stored; if an image task was never accepted, `resume PATH --image URL` supplies the source again. Local paths and completed files must stay available.
+- Remote input URLs and opaque postprocess inputs are omitted from new journals. For a request never accepted, supply the source again with `resume PATH --image URL` or `resume PATH --input SOURCE` for postprocessing. Reconcile uncertain submissions first. Local paths and completed files must stay available.
+- A model download requires an actual model URL. A preview alone leaves the job incomplete. Retry by accepted ID. A rig check returns a decision and needs no model file.
 - Safe GETs get up to four attempts with bounded exponential backoff and `Retry-After` handling; task POSTs are never auto-retried. A polling timeout leaves a resumable accepted job, and `resume` refreshes expired download URLs from task status.
 
 ## Core v3 Endpoints

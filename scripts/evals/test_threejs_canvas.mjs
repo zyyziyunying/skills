@@ -3,9 +3,23 @@ import { link, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { parseArgs, readManifestCaptures, runCaptures, sampleCanvasPixels } from '../../skills/threejs/threejs-qa-release/scripts/inspect-threejs-canvas.mjs';
+import { checkRenderBudget, parseArgs, readManifestCaptures, runCaptures, sampleCanvasPixels, summarize } from '../../skills/threejs/threejs-qa-release/scripts/inspect-threejs-canvas.mjs';
 
 const root = new URL('../../skills/threejs/', import.meta.url);
+
+test('profiler and starter diagnostics share measured, over-budget and unknown outcomes', () => {
+  const info = { render: { calls: 9999, triangles: 800000 }, memory: { textures: 100, geometries: 400 } };
+  const budget = checkRenderBudget(info, 'desktop');
+  assert.equal(budget.withinBudget, false);
+  assert.ok(budget.rows.every(row => row.ok === false));
+  const flat = { calls: 100, triangles: 200, textures: 1, geometries: 1 };
+  assert.equal(checkRenderBudget(flat, 'mobile').withinBudget, true);
+  for (const data of [null, {}, { calls: 0 }, { ...flat, calls: NaN }]) {
+    const renderBudget = checkRenderBudget(data, 'desktop');
+    assert.equal(renderBudget.withinBudget, null);
+    assert.match(summarize({ result: { ok: true, renderBudget } }, 'report'), /budget=unknown/);
+  }
+});
 
 test('the scaffold ships the standalone inspector unchanged', async () => {
   const inspector = 'scripts/inspect-threejs-canvas.mjs';

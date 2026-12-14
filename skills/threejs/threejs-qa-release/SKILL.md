@@ -48,6 +48,8 @@ Declare the pass's viewport/state pairs in `artifacts/evidence.json` first, with
 
 The metrics are the Measured Evidence for the visual scorecard in `threejs-aaa-graphics-builder/references/visual-scorecard.md`. Over-budget rows need a documented tradeoff, and blank-canvas or error conditions exit non-zero.
 
+The inspector accepts flat starter counters or nested `renderer.info` counters. A canvas PASS with `budget=unknown` leaves performance unverified. Collect all four finite, nonnegative counters before reporting that a scene meets its budget.
+
 ## Release pass
 
 Inspect package scripts, Vite config, base path, and public assets → gate debug UI, logging, and test helpers → run the production build and preview it on a static server → check the built output on target viewports → review bundle and large assets → document the deploy command, host assumptions, and residual risks.

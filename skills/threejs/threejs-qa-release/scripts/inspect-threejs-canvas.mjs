@@ -418,23 +418,24 @@ async function readGpuInfo(page) {
   };
 }
 
-function checkRenderBudget(renderer, mode) {
-  if (!renderer) return null;
+export function checkRenderBudget(renderer, mode) {
   const budget = RENDER_BUDGETS[mode];
   const rows = Object.entries(budget).map(([metric, limit]) => {
-    const actual = renderer[metric];
+    const actual = renderer?.[metric] ?? renderer?.render?.[metric] ?? renderer?.memory?.[metric];
+    const measured = Number.isFinite(actual) && actual >= 0;
     return {
       metric,
-      actual: typeof actual === 'number' ? actual : null,
+      actual: measured ? actual : null,
       limit,
-      ok: typeof actual === 'number' ? actual <= limit : null,
+      ok: measured ? actual <= limit : null,
     };
   });
   return {
     tier: mode,
     note: 'starting-point budget; adjust per game and document overrides',
     rows,
-    withinBudget: rows.every((row) => row.ok !== false),
+    withinBudget: rows.some(row => row.ok === false) ? false
+      : rows.every(row => row.ok === true) ? true : null,
   };
 }
 
@@ -615,7 +616,8 @@ export function summarize(report, reportPath) {
   if (result.renderBudget) {
     const over = result.renderBudget.rows.filter((row) => row.ok === false)
       .map((row) => `${row.metric}:${row.actual}>${row.limit}`);
-    parts.push(over.length ? `over-budget=${over.join(',')}` : 'budget=ok');
+    if (over.length) parts.push(`over-budget=${over.join(',')}`);
+    else parts.push(result.renderBudget.withinBudget === true ? 'budget=ok' : 'budget=unknown');
   }
   for (const [field, count] of [['consoleErrors', 'consoleErrorCount'], ['pageErrors', 'pageErrorCount']]) {
     if (report[count] > 0) {

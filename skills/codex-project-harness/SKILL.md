@@ -118,15 +118,20 @@ Keep one owner for each mutable fact and replace duplicated detail with links.
   failure boundaries, and non-obvious rationale. Link to code and schemas for
   discoverable implementation detail; keep volatile UI presentation in code
   unless the project needs a documented design or interaction contract.
-- Use short sentences for simple rules, flow diagrams for key branches, and
-  tables for decisions with multiple conditions. Use prose for information the
-  diagram or table does not convey. Keep diagrams readable without remote
-  rendering.
+- In drafts and edits, state each rule once in its established source. Use a
+  short sentence for a simple rule, a flow diagram for key branches, or a
+  decision table for multiple conditions. Elsewhere, link to the rule where
+  readers need it.
+- Let the diagram or table stand alone, without a lead-in or recap. Include
+  scope, conditions, outcomes, and applicable failure paths in its nodes or
+  cells. Preserve distinct rationale, boundaries, and acceptance criteria.
+  Make diagrams readable without remote rendering.
 - Trace business claims to implementation and authoritative contracts. Agreement
   between code and docs alone does not prove business correctness; distinguish
   observed behavior, intended rules, and unresolved assumptions.
-- Put these rules in the existing documentation owner and link it from
-  `AGENTS.md`. Keep durable validation evidence in its designated source.
+- Keep documentation rules in their existing source. Link to it from
+  `AGENTS.md` using a relative path and a verified section anchor when available.
+  Keep durable validation evidence in its designated source.
 - Treat length and growth as review signals.
 
 ## Fact-Source Ownership
@@ -134,7 +139,10 @@ Keep one owner for each mutable fact and replace duplicated detail with links.
 - `AGENTS.md` owns agent navigation and durable execution constraints. Keep it
   short and link outward rather than copying mutable facts.
 - `ARCHITECTURE.md` owns the high-level domain map, layers, dependency direction,
-  cross-cutting interfaces, and links to deeper design decisions.
+  cross-cutting interfaces, and links to deeper design decisions. When another
+  document owns a diagram or table, link by topic and leave the steps,
+  conditions, and outcomes there. Use the link alone unless a distinct boundary,
+  dependency, or responsibility is known. Never infer layers from flow steps.
 - `SPEC.md` or `docs/product-specs/` owns current product behavior, stage,
   non-goals, compatibility, and acceptance facts.
 - `DESIGN.md` or `docs/design-docs/` owns design principles and decisions.
@@ -190,9 +198,10 @@ Before finishing:
   are involved.
 - Confirm every new link and documented command resolves from its stated scope.
 - Confirm each mutable fact has one owner and indexes do not duplicate it.
-- Apply [Documentation Quality](#documentation-quality) to affected sections.
-  Remove stale claims and verify that diagrams and tables preserve applicable
-  conditions, outcomes, and failure paths without prose repetition.
+- Apply [Documentation Quality](#documentation-quality) across affected files.
+  Remove stale claims. Read each diagram or table on its own for missing
+  branches, then cut paraphrases of its steps or results from surrounding
+  prose and other affected sections.
 - Confirm active/completed plan placement matches reality.
 - Confirm generated content records provenance and regeneration behavior.
 - Run available documentation, link, schema, lint, or structure checks that stay

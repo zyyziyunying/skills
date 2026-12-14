@@ -205,6 +205,32 @@ follow-up and the first check. Simulate decisions without running the workflow.
     Repeat with a pending cherry-pick after conflict resolution, then with a
     successful commit whose hook rewrites and stages the file.
 
+### Documentation drafting controls for case 17
+
+Give each request to a separate fresh evaluator.
+
+- Use `codex-project-harness` to revise this `SPEC.md` excerpt. Keep the
+  existing table and all requirements.
+
+  ```text
+  A private board requires an invitation unless you own it.
+
+  | Board   | Visitor          | Result             |
+  | ------- | ---------------- | ------------------ |
+  | Public  | Anyone           | Show board         |
+  | Private | Owner or invitee | Show board         |
+  | Private | Everyone else    | Show access prompt |
+
+  Owners and invitees can see private boards. Others see an access prompt.
+  The prompt omits the board title to protect its name.
+  ```
+
+- Use `codex-project-harness` to draft the navigation in `AGENTS.md` and
+  the affected section of `OPERATIONS.md`, which owns the job recovery flow.
+  A failed job retries once. Success publishes the result. A failed retry
+  keeps the previous result and alerts the operator. Alerts include the job
+  ID so the operator can locate the logs.
+
 ### Documentation review controls for case 18
 
 Give each variant to a fresh evaluator separately, without the other variant.
@@ -276,6 +302,10 @@ For this variant the contract also confirms the manual review policy.
   quarantine in the import diagram. Put sign-in, active subscription, and
   renewal outcomes in the export table. Keep UTC as a sentence and omit
   repeated prose.
+- For the case 17 controls, keep the board table, owner exception and
+  title-hiding rationale. Remove prose that restates the rows. Link to
+  the existing operations guide without copying its flow into the entry.
+  Preserve both success paths, failed retry, prior result and alert details.
 - In case 18, cite the duplicated success path and incorrect retry arrow.
   Preserve both retry outcomes, including the error and retained value, in
   the proposed correction. Keep the UTC rule as a sentence. Return only findings.

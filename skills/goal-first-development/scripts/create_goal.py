@@ -10,7 +10,6 @@ import json
 from pathlib import Path
 import re
 import secrets
-import shutil
 import sys
 
 DEFAULT_STATUS = "draft"
@@ -56,6 +55,9 @@ def unique_folder(root: Path, created: str, slug: str) -> Path:
 
 def ensure_shared_css(root: Path) -> tuple[Path, bool]:
     target = root / "goals" / "_shared" / "goal.css"
+    for component in (root / "goals", target.parent, target):
+        if component.is_symlink():
+            raise OSError(f"refusing symlink in default Goal path: {component}")
     if target.exists():
         if target.is_file():
             return target, False
@@ -63,7 +65,8 @@ def ensure_shared_css(root: Path) -> tuple[Path, bool]:
     if not ASSET_CSS.is_file():
         raise FileNotFoundError(f"bundled goal CSS asset is missing: {ASSET_CSS}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ASSET_CSS, target)
+    with target.open("xb") as stream:
+        stream.write(ASSET_CSS.read_bytes())
     return target, True
 
 
@@ -207,13 +210,14 @@ def main() -> int:
     inline_css = None
     try:
         if slug is not None:
-            target = unique_folder(root, created, slug) / "goal.html"
             shared_css_path, shared_css_created = ensure_shared_css(root)
+            target = unique_folder(root, created, slug) / "goal.html"
+            target.parent.mkdir()
         else:
             target = root / args.output
             inline_css = ASSET_CSS.read_text(encoding="utf-8")
+            target.parent.mkdir(parents=True, exist_ok=True)
         document = build_html(title, goal, status, created, tasks, inline_css=inline_css)
-        target.parent.mkdir(parents=True, exist_ok=True)
         with target.open("x", encoding="utf-8") as stream:
             stream.write(document)
     except OSError as exc:

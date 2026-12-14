@@ -62,6 +62,20 @@ class CreateGoalTest(unittest.TestCase):
         self.assertFalse(again["shared_css_created"])
         self.assertEqual(css.read_text(encoding="utf-8"), "/* project styles */")
 
+    def test_default_path_rejects_links_before_writing(self):
+        with TemporaryDirectory() as outside:
+            dest = Path(outside)
+            for name in ("goals", "goals/_shared", "goals/_shared/goal.css"):
+                with self.subTest(name=name):
+                    link = self.root / name
+                    link.parent.mkdir(parents=True, exist_ok=True)
+                    link.symlink_to(dest / "style" if link.suffix else dest)
+                    try:
+                        self.create("--slug", "test", success=False)
+                        self.assertEqual(list(dest.iterdir()), [])
+                    finally:
+                        link.unlink()
+
     def test_invalid_inputs_do_not_create_files(self):
         self.create("--slug", "csv", "--output", "file.html", success=False)
         self.create("--output", "docs/file.html", "--task", " \t\n ", success=False)

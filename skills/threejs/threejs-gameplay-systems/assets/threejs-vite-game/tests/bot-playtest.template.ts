@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './browser';
 
 // Copy this file to tests/bot-playtest.spec.ts to enable automated playtests.
 // The bot drives the game through scripted real input and measures whether the

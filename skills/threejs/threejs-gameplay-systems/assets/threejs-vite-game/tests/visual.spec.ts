@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './browser';
 import { PNG } from 'pngjs';
 import { canvasProbeOptions, sampleCanvasPixels } from '../scripts/inspect-threejs-canvas.mjs';
 

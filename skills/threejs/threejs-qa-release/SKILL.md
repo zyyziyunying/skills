@@ -9,6 +9,8 @@ Prove the game works the way a player will meet it, then prepare a shippable bui
 
 Resolve `<this-skill-dir>` and local references from the actual loaded skill file; resolve sibling skills beside it before using runner-discovered alternatives. Run the inspector from the game project with its npm dependencies installed.
 
+On macOS, use the Codex in-app browser first for checks it supports. For external Playwright checks such as the pixel inspector, follow the installed `playwright` skill's [browser runtime](../../playwright/references/browser-runtime.md). Start its shared launcher from an approved shell, then export the printed `BROWSER_CDP` URL for the inspector and scaffold tests. Reuse the task's temporary browser and stop the launcher after disconnecting. Never attach to a personal profile.
+
 ## References
 
 | File | Read it when |
@@ -35,6 +37,8 @@ For a complete game use the full pass below. For narrow edits select checks cove
 Screenshots alone do not cover gameplay changes.
 
 ## Canvas inspector
+
+When using CDP, pass the printed endpoint via `BROWSER_CDP` or the inspector's overriding `--cdp URL`. Without either, the script launches its own Chromium for standalone use.
 
 ```bash
 node <this-skill-dir>/scripts/inspect-threejs-canvas.mjs --manifest artifacts/evidence.json --url http://127.0.0.1:5188 --seed 42

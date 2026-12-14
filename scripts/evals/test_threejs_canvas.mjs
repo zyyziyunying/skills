@@ -3,7 +3,7 @@ import { link, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { readManifestCaptures, sampleCanvasPixels } from '../../skills/threejs/threejs-qa-release/scripts/inspect-threejs-canvas.mjs';
+import { parseArgs, readManifestCaptures, runCaptures, sampleCanvasPixels } from '../../skills/threejs/threejs-qa-release/scripts/inspect-threejs-canvas.mjs';
 
 const root = new URL('../../skills/threejs/', import.meta.url);
 
@@ -104,4 +104,46 @@ test('case-only output aliases are rejected on macOS and Windows', {
 }, () => {
   const alias = { ...mobile, report: 'evidence/DESKTOP.json' };
   assert.throws(() => readManifestCaptures({ ...manifest, captures: [desktop, alias] }), /conflict/);
+});
+
+const cdpUrl = 'http://127.0.0.1:9235';
+const cdpEnv = { BROWSER_CDP: cdpUrl };
+
+test('CLI takes precedence over the environment and accepts only loopback CDP endpoints', () => {
+  assert.equal(parseArgs([], cdpEnv).cdp, cdpUrl);
+  for (const other of ['http://localhost:9234', 'http://[::1]:9234']) {
+    assert.equal(parseArgs(['--cdp', other, '--manifest', 'run.json'], cdpEnv).cdp, other);
+  }
+  for (const bad of ['', 'ws://127.0.0.1:8000', 'http://user@localhost:1234', 'http://localhost:0',
+    'http://localhost:65536', 'http://localhost.example:1234', 'http://localhost:1234/?token=test']) {
+    assert.throws(() => parseArgs([], { BROWSER_CDP: bad }), /CDP/i);
+    assert.throws(() => parseArgs(['--cdp', bad], cdpEnv), /CDP/i);
+  }
+});
+
+test('failed CDP connection never launches a separate browser', async () => {
+  const chromium = {
+    connectOverCDP: async () => { throw new Error('connection refused'); },
+    launch: () => assert.fail('unexpected launch'),
+  };
+  await assert.rejects(runCaptures(parseArgs([], cdpEnv), [], { chromium }), /connection refused/);
+});
+
+test('capture failure closes only the fresh context before disconnecting or stopping', async () => {
+  for (const env of [cdpEnv, {}]) {
+    const events = [];
+    const browser = {
+      newContext: async () => ({
+        newPage: async () => { throw new Error('failed to open page'); },
+        close: async () => events.push('context closed'),
+      }),
+      close: async () => events.push('browser closed'),
+    };
+    const chromium = {
+      connectOverCDP: async endpoint => { events.push(endpoint); return browser; },
+      launch: async options => { events.push(options.channel); return browser; },
+    };
+    await assert.rejects(runCaptures(parseArgs([], env), [{}], { chromium }), /failed to open page/);
+    assert.deepEqual(events, [env.BROWSER_CDP ?? 'chromium', 'context closed', 'browser closed']);
+  }
 });

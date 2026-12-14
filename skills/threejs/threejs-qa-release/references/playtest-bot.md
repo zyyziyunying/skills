@@ -30,8 +30,8 @@ Adapt `INPUT_SCRIPT` to the game's controls and level layout: an endless runner 
 
 ## Headless WebGL Caveats
 
-- Launch Chromium with `channel: 'chromium'` (the scaffold config and the inspector do). Playwright's default headless shell has no GPU backend and silently renders on SwiftShader (CPU), about 4x slower, so its FPS numbers mean nothing.
-- Check the report's `gpu` block before citing FPS or frame time. If `softwareRendered` is true, those numbers are not performance evidence; pixel, budget, and functional checks still hold. Fix it with `npx playwright install --no-shell chromium` rather than caveating the number.
+- Use the same browser setup as the inspector. Keep the scaffold's `./browser` test fixture when copying the bot so it honors `BROWSER_CDP`.
+- Check the report's `gpu` block before citing FPS or frame time. If hardware acceleration is unconfirmed, keep pixel and functional findings separate from performance claims.
 - Run WebGL suites with `workers: 1` (the scaffold config does). Parallel contexts contend for the GPU, so game time drifts from wall time and timed phases and baselines flake.
 - Headless FPS on a real GPU is a desktop signal, not a phone. Validate mobile performance on real hardware.
 

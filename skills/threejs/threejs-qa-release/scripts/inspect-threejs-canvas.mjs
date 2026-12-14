@@ -19,6 +19,7 @@ const MAX_ERROR_LENGTH = 500;
 const USAGE =
   'Usage: inspect-threejs-canvas.mjs [--url URL] [--out DIR] [--mobile] [--wait MS] [--state NAME] [--seed N] [--run-id ID] [--json]\n' +
   '       inspect-threejs-canvas.mjs --manifest artifacts/evidence.json [--url URL] [--seed N] [--wait MS] [--json]\n' +
+  '  Either mode accepts --cdp URL or BROWSER_CDP to attach to a temporary browser at http://127.0.0.1:PORT.\n' +
   '  --manifest captures every declared viewport/state in one browser, writing each report to its declared path.\n' +
   '  Prints one summary line per capture; full reports are written to disk. --json prints the full reports instead.\n' +
   '  --wait defaults to 0ms for named states (already frozen) and 750ms for current-view captures.\n' +
@@ -34,9 +35,18 @@ function validateIdentifier(value, flag) {
   }
 }
 
-export function parseArgs(argv) {
+export function validateCdpEndpoint(value) {
+  const match = typeof value === 'string' && /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})\/?$/i.exec(value);
+  if (!match || Number(match[1]) < 1 || Number(match[1]) > 65535) {
+    throw new Error('CDP requires a loopback HTTP endpoint such as http://127.0.0.1:PORT');
+  }
+  return value;
+}
+
+export function parseArgs(argv, env = process.env) {
   const args = {
     url: 'http://127.0.0.1:5188',
+    cdp: env.BROWSER_CDP,
     out: 'artifacts/canvas-inspection',
     mobile: false,
     wait: null,
@@ -59,6 +69,7 @@ export function parseArgs(argv) {
       return next;
     };
     if (value === '--url') args.url = takeValue();
+    else if (value === '--cdp') args.cdp = takeValue();
     else if (value === '--out') { args.out = takeValue(); singleCaptureFlags.push(value); }
     else if (value === '--mobile') { args.mobile = true; singleCaptureFlags.push(value); }
     else if (value === '--wait') args.wait = Number(takeValue());
@@ -73,6 +84,7 @@ export function parseArgs(argv) {
     }
   }
 
+  if (args.cdp !== undefined) args.cdp = validateCdpEndpoint(args.cdp);
   if (args.state !== null) validateIdentifier(args.state, '--state');
   if (args.runId !== null) validateIdentifier(args.runId, '--run-id');
   if (args.seed !== undefined && !Number.isSafeInteger(args.seed)) {
@@ -362,8 +374,7 @@ function computePixelMetrics(png) {
 // backend and silently falls back to SwiftShader (CPU). Every frame-time and FPS
 // number measured that way is software-rendered fiction. channel:'chromium' runs
 // the full Chromium build in new headless mode against the real GPU.
-async function launchBrowser() {
-  const { chromium } = await loadDependency('@playwright/test');
+async function launchBrowser(chromium) {
   try {
     return await chromium.launch({ channel: 'chromium' });
   } catch {
@@ -628,8 +639,13 @@ async function main() {
     : [{ mobile: args.mobile, state: args.state, runId: args.runId,
       reportPath: path.join(args.out, `${args.state ? `${mode}-${args.state}` : mode}.json`) }];
 
-  const { devices } = await loadDependency('@playwright/test');
-  const browser = await launchBrowser();
+  await runCaptures(args, captures, await loadDependency('@playwright/test'));
+}
+
+export async function runCaptures(args, captures, { devices, chromium }) {
+  const browser = args.cdp === undefined
+    ? await launchBrowser(chromium)
+    : await chromium.connectOverCDP(args.cdp, { timeout: 10_000 });
   const reports = [];
   try {
     for (const capture of captures) {
@@ -647,6 +663,7 @@ async function main() {
       if (!reportPassed(report)) process.exitCode = 1;
     }
   } finally {
+    // For CDP this disconnects Playwright. The shared launcher owns Chrome.
     await browser.close();
   }
   if (args.json) console.log(JSON.stringify(args.manifest ? reports : reports[0], null, 2));

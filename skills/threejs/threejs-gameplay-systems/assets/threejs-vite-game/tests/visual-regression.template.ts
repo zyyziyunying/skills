@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './browser';
 
 // Copy this file to tests/visual-regression.spec.ts when the game is stable
 // enough for screenshot baselines. First run:

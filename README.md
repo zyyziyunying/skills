@@ -121,5 +121,23 @@ npx skills add ./skills --full-depth --skill flutter_scene-idioms
 
 ## Validate workflow changes
 
-Use the bounded [behavior regression cases](scripts/evals/skill-behavior-cases.md) when
-changing skill decisions, alongside structural and reference checks.
+Run the offline checks from the repository root.
+
+```bash
+python3 scripts/check-skills.py
+```
+
+This checks the catalog, local references, script syntax, installation links
+in temporary directories, and Python and Node regressions. It requires Bash,
+Node.js 20+, Python 3.10+ with Pillow and WebP support, and PyYAML. The Python
+packages can live in different environments. The runner tries the current
+interpreter, the local Codex runtime and system Python. Set
+`SKILLS_TEST_PYTHON` and `SKILLS_YAML_PYTHON` to select specific executables.
+The six upstream Flutter Scene entries keep their original names and integer
+versions. Other entries follow the standard lowercase hyphenated naming rule.
+
+For changes to skill decisions, also use the
+[behavior regression cases](scripts/evals/skill-behavior-cases.md).
+Browser checks run separately in a generated game with dependencies installed.
+Follow [Three.js QA](skills/threejs/threejs-qa-release/SKILL.md) for browser
+setup, then run `npm run verify:visual` and `npm run verify:production`.

@@ -8,6 +8,7 @@ import datetime as dt
 import json
 import os
 import platform
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -101,7 +102,7 @@ def timestamp() -> str:
 
 
 def default_filename(fmt: str, prefix: str = "screenshot") -> str:
-    return f"{prefix}-{timestamp()}.{fmt}"
+    return f"{prefix}-{timestamp()}-{secrets.token_hex(6)}.{fmt}"
 
 
 def mac_default_dir() -> Path:

@@ -15,18 +15,18 @@ function Get-Timestamp {
 }
 
 function Get-DefaultDirectory {
-  $home = [Environment]::GetFolderPath("UserProfile")
-  $pictures = Join-Path $home "Pictures"
+  $homeDir = [Environment]::GetFolderPath("UserProfile")
+  $pictures = Join-Path $homeDir "Pictures"
   $screenshots = Join-Path $pictures "Screenshots"
   if (Test-Path $screenshots) { return $screenshots }
   if (Test-Path $pictures) { return $pictures }
-  return $home
+  return $homeDir
 }
 
 function New-DefaultFilename {
   param([string]$Prefix)
   if (-not $Prefix) { $Prefix = "screenshot" }
-  "$Prefix-$(Get-Timestamp).$Format"
+  "$Prefix-$(Get-Timestamp)-$([guid]::NewGuid().ToString('N')).$Format"
 }
 
 function Resolve-OutputPath {
